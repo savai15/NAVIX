@@ -1,4 +1,4 @@
-// NAVIX 21st.dev Visual Enhancements — Shared across all pages
+// NAVIX Visual Enhancements — Shared across all pages
 (function(){
   // ── Staggered entrance animations ──
   const animEls = document.querySelectorAll('.glass-panel-dash, .kpi-card, [class*="anim-"]');

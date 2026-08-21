@@ -103,27 +103,18 @@ Each agent returns structured analysis + NL explanation powered by IBM Granite.
 
 ## Visual Design — Cybernetic Industrial Theme
 
-Built with **21st.dev** component patterns:
+Custom dark UI with orange accent system, glassmorphism panels, and interactive effects:
 
-| Component | Source | Used For |
-|---|---|---|
-| Glowing Card | #5328 | KPI cards with ray sweep + border pulse |
-| HUD Status Badge | #2549 | LIVE indicators with scan line animation |
-| Animated Counter | #1844 | KPI number count-up with flash |
-| Liquid Progress | #20005 | Berth/gate utilization bars with shimmer |
-| Proximity Hover Table | #10378 | Data table rows with radial glow tracking |
-| Chat Enhancements | #9935 | Typing dots, message slide-in animations |
-| Cybernetic Grid | #5983 | Background grid with mouse-reactive ripple |
-| Geometric Orb | #18487 | Three.js wireframe sphere enhancement |
-
-**Interactive effects** (via `enhancements.js`):
-- Staggered entrance animations on page load
-- Mouse-tracking glow on KPI cards
-- Table row proximity hover with radial gradient
-- Button click feedback + shimmer sweep
-- Status badge pulse on CRITICAL/HIGH
-- Custom scrollbars, focus states, tooltips
-- Three.js 3D mesh sphere on dashboard
+- **Glowing KPI cards** — ray sweep animation, border pulse, mouse-tracking glow
+- **HUD status badges** — scan line animation on LIVE indicators
+- **Animated counters** — number count-up with flash effect
+- **Liquid progress bars** — shimmer fill animation on utilization bars
+- **Proximity hover tables** — rows glow and shift on mouse hover
+- **Chat animations** — typing dots, message slide-in effects
+- **Three.js 3D mesh** — interactive wireframe sphere on dashboard
+- **Staggered entrances** — sections fade in with delay on page load
+- **Cursor glow** — orange radial gradient follows mouse
+- **Custom scrollbars** — themed to match the design system
 
 ---
 
@@ -136,7 +127,6 @@ Built with **21st.dev** component patterns:
 | Auth | SQLite via sql.js (WASM) + bcryptjs + JWT |
 | AI | IBM watsonx.ai (Granite / Llama 3.3 70B) |
 | Design | Cybernetic Industrial theme (custom CSS) |
-| Components | 21st.dev community patterns |
 
 ---
 
@@ -220,7 +210,7 @@ NAVIX/
 │   └── package.json
 ├── frontend/
 │   └── public/               # Static HTML served by Express
-│       ├── theme.css         # Cybernetic Industrial theme (840+ lines)
+│       ├── theme.css         # Cybernetic Industrial theme
 │       ├── enhancements.js   # Shared interactive effects
 │       ├── dashboard.html    # Main control tower
 │       ├── landing.html      # Hero page
@@ -233,7 +223,6 @@ NAVIX/
 │       ├── agents.html       # AI agent panel
 │       ├── simulator.html    # What-if scenarios
 │       └── analytics.html    # Historical charts
-├── pull_components.py        # 21st.dev component fetcher
 ├── NAVIX_Project.pptx        # Project presentation
 ├── problem_statement.pdf     # Hackathon problem statement
 ├── start.bat                 # One-click start (Windows)
