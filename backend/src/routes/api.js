@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { register, login, authMiddleware } = require('../auth');
 const { state, reset, markDirty } = require('../store');
 const { orchestrateIncident, computeCongestionScore, getPortKPIs } = require('../agents/controlAgent');
 const { analyzeVesselSchedule } = require('../agents/vesselAgent');
@@ -10,6 +11,34 @@ const { runSimulation } = require('../services/simulation');
 const { callGranite, getCallLog, getGraniteMeta } = require('../services/granite');
 const { emitEvent } = require('../events');
 const { v4: uuidv4 } = require('uuid');
+
+// ─── Auth Routes ─────────────────────────────────────────────────────────────
+router.post('/auth/register', (req, res) => {
+  try {
+    const { email, password, name } = req.body;
+    if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
+    const result = register(email, password, name);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/auth/login', (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
+    const result = login(email, password);
+    res.json(result);
+  } catch (err) {
+    res.status(401).json({ error: err.message });
+  }
+});
+
+router.get('/auth/me', authMiddleware, (req, res) => {
+  const user = state.users?.find(u => u.id === req.user.id) || { id: req.user.id, email: req.user.email, role: req.user.role };
+  res.json({ user });
+});
 
 // ─── SSE Live Stream ─────────────────────────────────────────────────────────
 router.get('/stream', (req, res) => {
@@ -373,5 +402,34 @@ router.get('/granite/log', (req, res) => {
 
 // ─── Reset ────────────────────────────────────────────────────────────────────
 router.post('/reset', (req, res) => { reset(); emitEvent('state_reset', {}); res.json({ success: true, message: 'Port state reset to seed data' }); });
+
+// ─── Alias routes (frontend compatibility) ────────────────────────────────────
+router.post('/agent/vessel', (req, res) => { const r = analyzeVesselSchedule(req.body?.vessel_id); emitEvent('agent_log', { agent: 'VESSEL_AGENT' }); res.json(r); });
+router.post('/agent/cargo', (req, res) => { const r = analyzeCargoPlanning(req.body?.vessel_ids || []); emitEvent('agent_log', { agent: 'CARGO_AGENT' }); res.json(r); });
+router.post('/agent/customs', (req, res) => { const r = analyzeDocumentation(req.body?.cargo_ids); emitEvent('agent_log', { agent: 'CUSTOMS_AGENT' }); res.json(r); });
+router.post('/agent/truck', (req, res) => { const r = analyzeTruckRouting(req.body?.cargo_ids || []); emitEvent('agent_log', { agent: 'TRUCK_AGENT' }); res.json(r); });
+router.post('/agent/berth', (req, res) => { const r = analyzeVesselSchedule(req.body?.vessel_id); emitEvent('agent_log', { agent: 'BERTH_AGENT' }); res.json(r); });
+router.post('/orchestrate', (req, res) => { const r = orchestrateIncident(req.body?.vessel_id || 'V-101'); emitEvent('agent_log', { agent: 'CONTROL_AGENT' }); res.json(r); });
+router.post('/chat', async (req, res) => {
+  const { message, agent } = req.body;
+  if (!message) return res.status(400).json({ error: 'message required' });
+  const systemPrompt = buildAssistantSystemPrompt(agent);
+  const response = await callGranite(systemPrompt, message);
+  state.agentLogs.push({ agent: 'GRANITE_ASSISTANT', timestamp: new Date().toISOString(), query: message.slice(0, 80), status: 'RESPONDED' });
+  res.json({ response, agent: agent || 'CONTROL_AGENT', mode: process.env.AI_MODE || 'demo' });
+});
+router.post('/simulation', (req, res) => {
+  const { vessel_id, delay_minutes, intervention } = req.body;
+  if (!vessel_id || delay_minutes === undefined) return res.status(400).json({ error: 'vessel_id and delay_minutes required' });
+  res.json(runSimulation({ vessel_id, delay_minutes, intervention: intervention || [] }));
+});
+router.post('/acknowledge/:id', (req, res) => {
+  const alert = state.alerts.find(a => a.alert_id === req.params.id);
+  if (!alert) return res.status(404).json({ error: 'Alert not found' });
+  alert.acknowledged = true;
+  state.auditLog.push({ action: 'ALERT_ACKNOWLEDGED', entity_id: alert.alert_id, details: { severity: alert.severity, type: alert.type }, timestamp: new Date().toISOString() });
+  emitEvent('alert_acknowledged', { alert_id: alert.alert_id });
+  res.json({ success: true, alert });
+});
 
 module.exports = router;

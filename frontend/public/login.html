@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NAVIX - Port Authority Secure Access</title>
+<link rel="stylesheet" href="theme.css"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { background-color: #0a0a0a; }
+#interactive-glow { position:fixed; inset:0; z-index:0; background:radial-gradient(800px circle at var(--mouse-x,30%) var(--mouse-y,40%),rgba(249,115,22,0.25) 0%,rgba(10,10,10,1) 60%); pointer-events:none; }
+#core-canvas { pointer-events:none !important; }
+.text-gradient-amber { background:linear-gradient(180deg,#ffffff 0%,#f97316 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.login-card { background: rgba(19,19,21,0.85); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); }
+.login-card::before { content:''; position:absolute; inset:-6px; border:1px solid rgba(255,143,41,0.2); border-radius:2px; pointer-events:none; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+.animate-fade-in { animation: fadeIn 1s ease-out forwards; }
+.input-field { background:rgba(24,24,27,0.5); border:1px solid rgba(255,255,255,0.1); color:#fff; font-family:'JetBrains Mono',monospace; font-size:13px; padding:12px 16px; width:100%; outline:none; transition: border-color 0.2s; }
+.input-field:focus { border-color:rgba(255,255,255,0.3); }
+.input-field::placeholder { color:rgba(255,255,255,0.2); }
+.submit-btn { width:100%; padding:14px; background:#f97316; color:#000; font-family:'Inter',sans-serif; font-size:14px; font-weight:500; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:background 0.15s; }
+.submit-btn:hover { background:rgba(249,115,22,0.9); box-shadow:0 0 15px rgba(249,115,22,0.3); }
+.tab-btn { padding-bottom:16px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; background:none; border:none; border-bottom:2px solid transparent; transition:color 0.15s; }
+.tab-btn.active { color:#f97316; border-bottom-color:#f97316; }
+.tab-btn:not(.active) { color:#c1c7d3; }
+.tab-btn:not(.active):hover { color:#fff; }
+.label-caps { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:#c1c7d3; margin-bottom:6px; display:block; }
+.error-msg { color:#f87171; font-size:12px; font-family:'JetBrains Mono',monospace; }
+.back-link { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:#c1c7d3; text-decoration:none; display:flex; align-items:center; gap:4px; }
+.back-link:hover { color:#fff; }
+.hint-text { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:#c1c7d3; }
+.hint-text a { color:#f97316; cursor:pointer; text-decoration:none; }
+.hint-text a:hover { text-decoration:underline; }
+.grid-bg { background-size:60px 60px; background-image:linear-gradient(to right,rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,0.03) 1px,transparent 1px); }
+</style>
+</head>
+<body class="text-on-surface min-h-screen w-full relative overflow-x-hidden font-body-base">
+<div id="interactive-glow"></div>
+<div class="fixed inset-0 grid-bg z-0 pointer-events-none"></div>
+<canvas class="fixed inset-0 z-0 pointer-events-none opacity-40" id="core-canvas"></canvas>
+
+<div class="relative z-10 w-full min-h-screen flex flex-col lg:flex-row items-center justify-center lg:justify-between px-6 py-12 lg:px-24 max-w-[1600px] mx-auto gap-12 lg:gap-8">
+  <div class="flex flex-col justify-center w-full lg:w-1/2 max-w-xl self-stretch py-12">
+    <div class="flex items-center gap-3 mb-8"><div class="w-8 h-[1px] bg-primary"></div><span class="font-label-caps text-[11px] text-primary uppercase tracking-[0.2em]">IDENTITY GATE // 01</span></div>
+    <h1 class="font-display-xl text-[56px] leading-[1.1] text-white tracking-tighter mb-6 flex flex-col">
+      <span>See the</span><span>signal.</span><span class="text-gradient-amber">Own the</span><span class="text-gradient-amber">response.</span>
+    </h1>
+    <p class="text-on-surface-variant text-[16px] leading-relaxed max-w-md mb-24 font-body-base">Sign in to the NAVIX command center and move from alert to action without losing the thread. Deendayal Port Authority.</p>
+    <div class="mt-auto pt-8 flex items-center gap-2"><div class="w-2 h-2 bg-emerald-500 rounded-sm"></div><span class="font-mono-data text-[10px] text-emerald-500/80 uppercase tracking-widest">INGESTION PIPELINE NOMINAL // 2.4.0</span></div>
+  </div>
+
+  <div class="w-full lg:w-[480px] relative" style="opacity:0;animation:fadeIn 1s ease-out 0.3s forwards;">
+    <div class="login-card rounded-sm flex flex-col relative">
+      <div class="px-8 py-5 border-b border-white/[0.08] flex items-center gap-3">
+        <span class="material-symbols-outlined text-on-surface-variant text-[16px]">lock</span>
+        <span class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-[0.15em]">SECURE ACCESS</span>
+      </div>
+      <div class="flex border-b border-white/[0.08] px-8 pt-6 pb-0 gap-6">
+        <button id="tab-signin" class="tab-btn active" onclick="switchTab('signin')">Sign In</button>
+        <button id="tab-register" class="tab-btn" onclick="switchTab('register')">New Operator</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <div id="form-signin" class="p-8 flex flex-col">
+        <h2 class="text-[28px] font-display-xl text-white mb-1">Operator sign in</h2>
+        <p class="font-mono-data text-[12px] text-on-surface-variant mb-8">Use your NAVIX credentials to continue.</p>
+        <form class="flex flex-col gap-5" onsubmit="handleLogin(event)">
+          <div class="flex flex-col gap-1.5">
+            <label class="label-caps">WORK EMAIL</label>
+            <input id="login-email" autocomplete="username" class="input-field" placeholder="operator@navix.gov" type="email"/>
+          </div>
+          <div class="flex flex-col gap-1.5 mb-2">
+            <label class="label-caps">PASSWORD</label>
+            <div style="position:relative;">
+              <input id="login-password" autocomplete="current-password" class="input-field" style="padding-right:40px;" placeholder="••••••••••••" type="password"/>
+              <button style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#c1c7d3;" type="button" onclick="togglePass('login-password',this)"><span class="material-symbols-outlined text-[16px]">visibility</span></button>
+            </div>
+          </div>
+          <div id="login-error" class="error-msg hidden"></div>
+          <button class="submit-btn mt-2" type="submit">
+            Enter command center <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </button>
+        </form>
+        <div class="mt-8 pt-6 border-t border-white/[0.08] flex items-center justify-between">
+          <div class="flex items-center gap-2 text-on-surface-variant font-mono-data text-[10px] uppercase tracking-wider"><span class="material-symbols-outlined text-[14px] text-emerald-500">check_circle</span><span>JWT · 30M ACCESS</span></div>
+          <div class="flex items-center gap-2 text-primary font-mono-data text-[10px] uppercase tracking-wider"><span class="material-symbols-outlined text-[14px]">fingerprint</span><span>PASSKEY</span></div>
+        </div>
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="hint-text">New operator? <a onclick="switchTab('register')">Create an account ↑</a></p>
+          <a class="back-link" href="/"><span class="material-symbols-outlined text-[12px]">arrow_back</span> BACK TO HOME</a>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="form-register" class="p-8 flex flex-col hidden">
+        <h2 class="text-[28px] font-display-xl text-white mb-1">Create operator account</h2>
+        <p class="font-mono-data text-[12px] text-on-surface-variant mb-8">Register for NAVIX access.</p>
+        <form class="flex flex-col gap-5" onsubmit="handleRegister(event)">
+          <div class="flex flex-col gap-1.5">
+            <label class="label-caps">FULL NAME</label>
+            <input id="reg-name" class="input-field" placeholder="John Doe" type="text"/>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="label-caps">WORK EMAIL</label>
+            <input id="reg-email" class="input-field" placeholder="operator@company.com" type="email"/>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="label-caps">PASSWORD</label>
+            <input id="reg-password" class="input-field" placeholder="••••••••••••" type="password"/>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="label-caps">CONFIRM PASSWORD</label>
+            <input id="reg-confirm" class="input-field" placeholder="••••••••••••" type="password"/>
+          </div>
+          <div id="reg-error" class="error-msg hidden"></div>
+          <button class="submit-btn mt-2" type="submit">
+            Create operator account <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </button>
+        </form>
+        <div class="mt-6 text-center">
+          <p class="hint-text">Already have an account? <a onclick="switchTab('signin')">Sign in ↑</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(tab){
+  document.getElementById('tab-signin').className=tab==='signin'?'tab-btn active':'tab-btn';
+  document.getElementById('tab-register').className=tab==='register'?'tab-btn active':'tab-btn';
+  document.getElementById('form-signin').className=tab==='signin'?'p-8 flex flex-col':'p-8 flex flex-col hidden';
+  document.getElementById('form-register').className=tab==='register'?'p-8 flex flex-col':'p-8 flex flex-col hidden';
+}
+function togglePass(id,btn){var i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.querySelector('.material-symbols-outlined').textContent=i.type==='password'?'visibility':'visibility_off';}
+async function handleLogin(e){
+  e.preventDefault();
+  var email=document.getElementById('login-email').value,password=document.getElementById('login-password').value,err=document.getElementById('login-error');
+  err.className='error-msg hidden';
+  try{var r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password})});var d=await r.json();if(!r.ok)throw new Error(d.error);localStorage.setItem('navix_token',d.token);localStorage.setItem('navix_user',JSON.stringify(d.user));window.location.href='/dashboard.html';}catch(e){err.textContent=e.message;err.className='error-msg';}
+}
+async function handleRegister(e){
+  e.preventDefault();
+  var name=document.getElementById('reg-name').value,email=document.getElementById('reg-email').value,password=document.getElementById('reg-password').value,confirm=document.getElementById('reg-confirm').value,err=document.getElementById('reg-error');
+  err.className='error-msg hidden';
+  if(password!==confirm){err.textContent='Passwords do not match';err.className='error-msg';return;}
+  try{var r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password,name:name})});var d=await r.json();if(!r.ok)throw new Error(d.error);localStorage.setItem('navix_token',d.token);localStorage.setItem('navix_user',JSON.stringify(d.user));window.location.href='/dashboard.html';}catch(e){err.textContent=e.message;err.className='error-msg';}
+}
+if(localStorage.getItem('navix_token'))window.location.href='/dashboard.html';
+
+var glowEl=document.getElementById('interactive-glow');
+document.addEventListener('mousemove',function(e){glowEl.style.setProperty('--mouse-x',(e.clientX/window.innerWidth)*100+'%');glowEl.style.setProperty('--mouse-y',(e.clientY/window.innerHeight)*100+'%');});
+
+if(typeof THREE!=='undefined'){
+  var c=document.getElementById('core-canvas'),renderer=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
+  renderer.setSize(window.innerWidth,window.innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,1000);
+  cam.position.z=10;cam.position.x=-2;
+  var geo1=new THREE.IcosahedronGeometry(4,1),mat1=new THREE.MeshBasicMaterial({color:0xf97316,wireframe:true,transparent:true,opacity:0.15}),sphere1=new THREE.Mesh(geo1,mat1);scene.add(sphere1);
+  var geo2=new THREE.IcosahedronGeometry(4.2,2),mat2=new THREE.MeshBasicMaterial({color:0xf97316,wireframe:true,transparent:true,opacity:0.05}),sphere2=new THREE.Mesh(geo2,mat2);scene.add(sphere2);
+  var mx=0,my=0;
+  document.addEventListener('mousemove',function(e){mx=(e.clientX/window.innerWidth)*2-1;my=-(e.clientY/window.innerHeight)*2+1;});
+  function animate(){requestAnimationFrame(animate);sphere1.rotation.y+=0.001;sphere1.rotation.x+=0.0005;sphere2.rotation.y-=0.0005;sphere2.rotation.z+=0.001;sphere1.rotation.x+=my*0.01;sphere1.rotation.y+=mx*0.01;renderer.render(scene,cam);}
+  animate();
+  window.addEventListener('resize',function(){cam.aspect=window.innerWidth/window.innerHeight;cam.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
+}
+</script>
+</body></html>

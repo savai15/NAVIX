@@ -34,8 +34,8 @@ async function callGranite(systemPrompt, userMessage) {
     logCall({ id: Date.now(), mode: 'demo', model: MODEL_ID, systemPrompt: systemPrompt.slice(0, 200), userMessage: userMessage.slice(0, 200), response: mock.slice(0, 300), latencyMs: 0, timestamp: new Date().toISOString(), input_tokens: 0, output_tokens: 0 });
     return mock;
   }
+  const start = Date.now();
   try {
-    const start = Date.now();
     const token = await getIBMToken();
     const url = `${WATSONX_URL}/ml/v1/text/generation?version=2023-05-29`;
     const body = {

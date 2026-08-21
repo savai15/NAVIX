@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agents | NAVIX Control Tower</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<link rel="stylesheet" href="theme.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#0a0a0a;color:#e5e1e4;font-family:'Inter',sans-serif;overflow-x:hidden;min-height:100vh;}
+  .glass-panel{background:rgba(19,19,21,0.7);backdrop-filter:blur(20px);border:1px solid rgba(255,143,41,0.12);border-radius:8px;}
+  .glass-panel:hover{border-color:rgba(255,143,41,0.25);}
+  .animate-pulse{animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes slideLeft{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .anim-fade{animation:fadeIn 0.5s ease both;}
+  .anim-left{animation:slideLeft 0.5s ease both;}
+  .anim-up{animation:slideUp 0.5s ease both;}
+  #cursor-glow{position:fixed;width:320px;height:320px;background:radial-gradient(circle,rgba(255,143,41,0.08) 0%,transparent 70%);pointer-events:none;z-index:0;border-radius:50%;transform:translate(-50%,-50%);transition:left 0.3s ease,top 0.3s ease;}
+  .agent-card{cursor:pointer;transition:all 0.2s ease;}
+  .agent-card:hover{border-color:rgba(255,143,41,0.4);transform:translateY(-2px);}
+  .agent-card.running{border-color:rgba(255,143,41,0.5);box-shadow:0 0 24px rgba(255,143,41,0.1);}
+  .btn-primary{background:rgba(255,143,41,0.15);border:1px solid rgba(255,143,41,0.4);color:#ff8f29;padding:10px 24px;border-radius:6px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;transition:all 0.2s;}
+  .btn-primary:hover{background:rgba(255,143,41,0.25);border-color:rgba(255,143,41,0.6);}
+  .btn-secondary{background:rgba(65,71,81,0.2);border:1px solid rgba(65,71,81,0.4);color:#8b919d;padding:10px 24px;border-radius:6px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;transition:all 0.2s;}
+  .btn-secondary:hover{background:rgba(65,71,81,0.35);border-color:rgba(65,71,81,0.6);color:#e5e1e4;}
+  .btn-success{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#10b981;padding:10px 24px;border-radius:6px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;transition:all 0.2s;}
+  .btn-success:hover{background:rgba(16,185,129,0.2);border-color:rgba(16,185,129,0.5);}
+  #loading-overlay{position:fixed;inset:0;background:rgba(10,10,10,0.85);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+  #loading-overlay.show{opacity:1;pointer-events:all;}
+  .spinner{width:40px;height:40px;border:3px solid rgba(255,143,41,0.15);border-top-color:#ff8f29;border-radius:50%;animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .log-entry{border-bottom:1px solid rgba(255,143,41,0.06);padding:8px 0;}
+  .log-entry:last-child{border-bottom:none;}
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,143,41,0.2);border-radius:2px;}
+</style>
+</head>
+<body>
+<div id="cursor-glow"></div>
+
+<nav style="width:240px;background:rgba(19,19,21,0.85);backdrop-filter:blur(24px);border-right:1px solid rgba(255,143,41,0.2);display:flex;flex-direction:column;height:100vh;position:fixed;left:0;top:0;z-index:40;">
+  <div style="height:72px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
+    <div style="width:32px;height:32px;background:rgba(255,143,41,0.15);border:1px solid rgba(255,143,41,0.4);border-radius:4px;display:flex;align-items:center;justify-content:center;margin-right:10px;color:#ff8f29;"><span class="material-symbols-outlined" style="font-size:18px;">local_fire_department</span></div>
+    <div><div style="font-family:'Playfair Display',serif;font-size:20px;color:#e5e1e4;letter-spacing:1px;">NAVIX</div><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;">OPS // CONTROL TOWER</div></div>
+  </div>
+  <div style="padding:16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
+    <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">WORKSPACE</div>
+    <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#e5e1e4;margin-bottom:4px;">PORT OPERATIONS</div>
+    <div class="hud-badge" style="display:flex;align-items:center;gap:6px;font-size:10px;font-family:'JetBrains Mono',monospace;color:#10b981;"><span style="width:5px;height:5px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>SYSTEM NOMINAL</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:8px 0;">
+    <a href="/dashboard.html" style="display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='rgba(42,42,44,0.5)';this.style.color='#e5e1e4'" onmouseout="this.style.background='none';this.style.color='#c1c7d3'"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">dashboard</span>Dashboard</a>
+    <a href="/vessels.html" style="display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='rgba(42,42,44,0.5)';this.style.color='#e5e1e4'" onmouseout="this.style.background='none';this.style.color='#c1c7d3'"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">directions_boat</span>Vessels & Berth</a>
+    <a href="/cargo.html" style="display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='rgba(42,42,44,0.5)';this.style.color='#e5e1e4'" onmouseout="this.style.background='none';this.style.color='#c1c7d3'"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">package_2</span>Cargo & Yard</a>
+    <a href="/trucks.html" style="display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='rgba(42,42,44,0.5)';this.style.color='#e5e1e4'" onmouseout="this.style.background='none';this.style.color='#c1c7d3'"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">local_shipping</span>Truck & Gate</a>
+    <a href="/customs.html" style="display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='rgba(42,42,44,0.5)';this.style.color='#e5e1e4'" onmouseout="this.style.background='none';this.style.color='#c1c7d3'"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">gavel</span>Custom & Docs</a>
+    <a href="/agents.html" style="display:flex;align-items:center;padding:10px 16px;background:rgba(255,143,41,0.1);color:#ff8f29;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid #ff8f29;transition:all 0.15s;"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">smart_toy</span>AI Agents</a>
+    <a href="/simulator.html" style="display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='rgba(42,42,44,0.5)';this.style.color='#e5e1e4'" onmouseout="this.style.background='none';this.style.color='#c1c7d3'"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">science</span>What-if Scenario</a>
+    <a href="/alerts.html" style="display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='rgba(42,42,44,0.5)';this.style.color='#e5e1e4'" onmouseout="this.style.background='none';this.style.color='#c1c7d3'"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">notifications_active</span>Alerts</a>
+    <a href="/analytics.html" style="display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='rgba(42,42,44,0.5)';this.style.color='#e5e1e4'" onmouseout="this.style.background='none';this.style.color='#c1c7d3'"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">monitoring</span>Analytics</a>
+  </div>
+  <div style="border-top:1px solid rgba(255,143,41,0.2);padding:8px 0;flex-shrink:0;">
+    <a href="#" style="display:flex;align-items:center;padding:8px 16px;color:#c1c7d3;text-decoration:none;font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;"><span class="material-symbols-outlined" style="margin-right:10px;font-size:16px;">sensors</span>System Status</a>
+  </div>
+</nav>
+
+<div style="position:fixed;top:0;left:240px;right:0;height:40px;background:rgba(19,19,21,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,143,41,0.2);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-family:'JetBrains Mono',monospace;font-size:12px;z-index:50;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="hud-badge" style="display:flex;align-items:center;gap:6px;color:#10b981;"><span style="width:6px;height:6px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>LIVE</span>
+    <span style="color:#414751;">//</span>
+    <span style="color:#c1c7d3;">AI Agents</span>
+  </div>
+  <button onclick="logout()" style="padding:4px 10px;border:1px solid rgba(255,255,255,0.08);border-radius:3px;color:#c1c7d3;background:none;cursor:pointer;font-size:10px;font-family:inherit;">LOGOUT</button>
+</div>
+
+<div id="loading-overlay"><div class="spinner"></div></div>
+
+<main style="margin-left:240px;padding-top:56px;padding:56px 24px 24px 24px;min-height:100vh;">
+  <div style="max-width:1200px;margin:0 auto;">
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;" class="anim-fade">
+      <div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#e5e1e4;margin-bottom:4px;">AI Agents</h1>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b919d;letter-spacing:0.08em;">ORCHESTRATED DECISION AGENTS FOR PORT OPERATIONS</p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-success" onclick="runAllAgents()">Run All</button>
+        <button class="btn-secondary" onclick="exportLogs()">Export Logs</button>
+        <button class="btn-secondary" onclick="exportAudit()">Audit Report</button>
+        <button class="btn-secondary" onclick="exportIncident()">Incident Report</button>
+      </div>
+    </div>
+
+    <div id="agent-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:24px;"></div>
+
+    <div id="agent-results" class="glass-panel anim-up" style="padding:20px;margin-bottom:20px;display:none;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b919d;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;">AGENT OUTPUT</div>
+      <div id="agent-output"></div>
+    </div>
+
+    <div class="glass-panel anim-up" style="padding:20px;margin-bottom:20px;animation-delay:0.3s;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b919d;letter-spacing:0.1em;text-transform:uppercase;">GRANITE INSPECTOR // LLM CALL LOG</div>
+        <button onclick="toggleLog()" style="background:none;border:1px solid rgba(255,143,41,0.2);color:#ff8f29;padding:4px 12px;border-radius:4px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;">Expand</button>
+      </div>
+      <div id="granite-log" style="max-height:0;overflow:hidden;transition:max-height 0.4s ease;"></div>
+    </div>
+
+    <div class="glass-panel anim-up" style="padding:20px;animation-delay:0.4s;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b919d;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;">AGENT HEALTH</div>
+      <div id="agent-health" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;"></div>
+    </div>
+
+  </div>
+</main>
+
+<script src="enhancements.js"></script>
+<script>
+const token=localStorage.getItem('navix_token');
+if(!token)window.location.href='/login.html';
+const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
+function logout(){localStorage.removeItem('navix_token');localStorage.removeItem('navix_user');window.location.href='/';}
+
+document.addEventListener('mousemove',e=>{const g=document.getElementById('cursor-glow');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';});
+
+const agents=[
+  {id:'vessel',name:'Vessel Agent',icon:'directions_boat',endpoint:'/api/agent/vessel',color:'#ff8f29',domain:'VESSEL OPS'},
+  {id:'berth',name:'Berth Agent',icon:'anchor',endpoint:'/api/agent/berth',color:'#3b82f6',domain:'BERTH MGMT'},
+  {id:'cargo',name:'Cargo Agent',icon:'inventory_2',endpoint:'/api/agent/cargo',color:'#10b981',domain:'CARGO TRACK'},
+  {id:'truck',name:'Truck Agent',icon:'local_shipping',endpoint:'/api/agent/truck',color:'#f59e0b',domain:'TRUCK GATE'},
+  {id:'customs',name:'Customs Agent',icon:'gavel',endpoint:'/api/agent/customs',color:'#f43f5e',domain:'COMPLIANCE'}
+];
+
+function renderAgentCards(){
+  const grid=document.getElementById('agent-grid');
+  grid.innerHTML=agents.map((a,i)=>`
+    <div class="agent-card glass-panel anim-up" id="card-${a.id}" style="padding:20px;animation-delay:${0.1+i*0.05}s;" onclick="runAgent('${a.id}')">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div style="width:40px;height:40px;background:${a.color}15;border:1px solid ${a.color}40;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:20px;color:${a.color};">${a.icon}</span>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#e5e1e4;">${a.name}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#8b919d;letter-spacing:0.1em;">${a.domain}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div id="status-${a.id}" style="display:flex;align-items:center;gap:6px;font-size:10px;font-family:'JetBrains Mono',monospace;color:#10b981;">
+          <span style="width:5px;height:5px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>READY
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#8b919d;" id="time-${a.id}">--</span>
+      </div>
+    </div>
+  `).join('');
+
+  const health=document.getElementById('agent-health');
+  health.innerHTML=agents.map(a=>`
+    <div style="background:rgba(10,10,10,0.5);border:1px solid rgba(255,143,41,0.08);border-radius:6px;padding:12px;text-align:center;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#8b919d;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">${a.name}</div>
+      <div style="width:6px;height:6px;border-radius:50%;background:#10b981;margin:0 auto 4px;" class="animate-pulse"></div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#10b981;">ONLINE</div>
+    </div>
+  `).join('');
+}
+
+async function runAgent(id){
+  const agent=agents.find(a=>a.id===id);
+  if(!agent)return;
+  const card=document.getElementById('card-'+id);
+  card.classList.add('running');
+  document.getElementById('status-'+id).innerHTML='<span style="width:5px;height:5px;border-radius:50%;background:#ff8f29;" class="animate-pulse"></span><span style="color:#ff8f29;">RUNNING</span>';
+  const t0=Date.now();
+  try{
+    const r=await fetch(agent.endpoint,{method:'POST',headers:H,body:JSON.stringify({vessel_id:'V-101'})});
+    const d=await r.json();
+    const elapsed=((Date.now()-t0)/1000).toFixed(1);
+    document.getElementById('time-'+id).textContent=elapsed+'s';
+    document.getElementById('status-'+id).innerHTML='<span style="width:5px;height:5px;border-radius:50%;background:#10b981;" class="animate-pulse"></span><span style="color:#10b981;">DONE</span>';
+    showAgentResult(agent.name,d);
+  }catch(e){
+    document.getElementById('status-'+id).innerHTML='<span style="width:5px;height:5px;border-radius:50%;background:#f43f5e;"></span><span style="color:#f43f5e;">ERROR</span>';
+  }finally{card.classList.remove('running');}
+}
+
+async function runAllAgents(){
+  showLoading(true);
+  for(const a of agents){await runAgent(a.id);}
+  showLoading(false);
+}
+
+function showAgentResult(name,data){
+  const panel=document.getElementById('agent-results');
+  const output=document.getElementById('agent-output');
+  panel.style.display='block';
+  let html=`<div style="margin-bottom:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#ff8f29;">[${name}]</div>`;
+  if(data.recommendations){
+    data.recommendations.forEach(r=>{
+      html+=`<div style="padding:6px 10px;border-left:2px solid ${agents.find(a=>a.name===name)?.color||'#ff8f29'};margin-bottom:6px;background:rgba(10,10,10,0.4);border-radius:0 4px 4px 0;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#e5e1e4;">${r.action||r.message||r}</div>
+        ${r.priority?`<div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#8b919d;margin-top:2px;">Priority: ${r.priority}</div>`:''}
+      </div>`;
+    });
+  }else if(data.decision||data.result){
+    html+=`<div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#e5e1e4;">${JSON.stringify(data.decision||data.result,null,2)}</div>`;
+  }else{
+    html+=`<pre style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#8b919d;white-space:pre-wrap;">${JSON.stringify(data,null,2)}</pre>`;
+  }
+  output.innerHTML=html+output.innerHTML;
+}
+
+let logExpanded=false;
+async function toggleLog(){
+  logExpanded=!logExpanded;
+  const el=document.getElementById('granite-log');
+  if(logExpanded){
+    el.style.maxHeight='600px';
+    try{
+      const r=await fetch('/api/granite/log?limit=20',{headers:H});
+      const d=await r.json();
+      const logs=d.log||d.logs||d||[];
+      if(Array.isArray(logs)&&logs.length){
+        el.innerHTML=logs.map(l=>`
+          <div class="log-entry" style="display:grid;grid-template-columns:140px 80px 1fr;gap:12px;font-family:'JetBrains Mono',monospace;font-size:10px;">
+            <span style="color:#8b919d;">${l.timestamp||l.time||'--'}</span>
+            <span style="color:${l.status==='success'?'#10b981':l.status==='error'?'#f43f5e':'#ff8f29'};">${l.status||l.model||'--'}</span>
+            <span style="color:#c1c7d3;">${l.prompt?l.prompt.substring(0,100)+'...':l.message||l.call||'--'}</span>
+          </div>
+        `).join('');
+      }else{
+        el.innerHTML='<div style="font-family:JetBrains Mono,monospace;font-size:10px;color:#8b919d;padding:8px 0;">No LLM calls logged yet</div>';
+      }
+    }catch(e){
+      el.innerHTML='<div style="font-family:JetBrains Mono,monospace;font-size:10px;color:#f43f5e;">Failed to load logs</div>';
+    }
+  }else{
+    el.style.maxHeight='0';
+  }
+}
+
+function exportLogs(){window.location.href='/api/export/agent-logs';}
+function exportAudit(){window.location.href='/api/export/audit';}
+function exportIncident(){window.location.href='/api/incident-report';}
+function showLoading(on){document.getElementById('loading-overlay').classList.toggle('show',on);}
+
+renderAgentCards();
+</script>
+</body>
+</html>

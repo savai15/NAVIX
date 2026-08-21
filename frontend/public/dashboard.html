@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NAVIX // CONTROL TOWER</title>
+<link rel="stylesheet" href="theme.css"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+body{margin:0;background:#0a0a0a;overflow:hidden;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 20px rgba(255,143,41,0.1)}50%{box-shadow:0 0 30px rgba(255,143,41,0.2)}}
+.anim-header{animation:fadeIn 0.5s ease-out both}
+.anim-queue{animation:slideLeft 0.5s ease-out 0.15s both}
+.anim-right{animation:slideUp 0.5s ease-out 0.25s both}
+.anim-chat{animation:scaleIn 0.5s ease-out 0.35s both}
+@keyframes rayMove{0%{transform:translateX(-100%) rotate(25deg)}100%{transform:translateX(300%) rotate(25deg)}}
+@keyframes borderGlow{0%,100%{opacity:0.2}50%{opacity:0.7}}
+.glow-card{position:relative;overflow:hidden;}
+.glow-card::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(transparent,rgba(255,143,41,0.03),transparent);animation:rayMove 4s linear infinite;pointer-events:none;}
+.glow-kpi{background:rgba(19,19,21,0.75);backdrop-filter:blur(20px);border:1px solid rgba(255,143,41,0.15);border-radius:6px;padding:16px 20px;position:relative;overflow:hidden;transition:border-color 0.3s,box-shadow 0.3s;}
+.glow-kpi:hover{border-color:rgba(255,143,41,0.4);box-shadow:0 0 20px rgba(255,143,41,0.1),inset 0 0 20px rgba(255,143,41,0.03);}
+.glow-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,143,41,0.4),transparent);animation:borderGlow 3s ease-in-out infinite;}
+.chat-msg-user{margin-bottom:10px;padding:10px 12px;border-radius:6px;background:rgba(255,143,41,0.06);border-left:3px solid #ff8f29;}
+.chat-msg-ai{margin-bottom:10px;padding:10px 12px;border-radius:6px;background:rgba(16,185,129,0.04);border-left:3px solid #10b981;}
+#cursor-glow{position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,143,41,0.07) 0%,transparent 70%);pointer-events:none;z-index:0;transform:translate(-50%,-50%);transition:left 0.15s ease-out,top 0.15s ease-out;}
+.mesh-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.glass-panel-dash{background:rgba(19,19,21,0.7);backdrop-filter:blur(20px);border:1px solid rgba(255,143,41,0.12);}
+.sidebar-fixed{width:240px;background:rgba(19,19,21,0.85);backdrop-filter:blur(24px);border-right:1px solid rgba(255,143,41,0.2);display:flex;flex-direction:column;height:100vh;position:fixed;left:0;top:0;z-index:40;}
+.sidebar-fixed a{display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;}
+.sidebar-fixed a:hover{background:rgba(42,42,44,0.5);color:#e5e1e4;}
+.sidebar-fixed a.active{background:rgba(255,143,41,0.1);color:#ff8f29;border-left-color:#ff8f29;}
+.sidebar-fixed a .material-symbols-outlined{margin-right:10px;font-size:18px;}
+</style>
+</head>
+<body>
+
+<!-- Cursor Glow -->
+<div id="cursor-glow"></div>
+
+<!-- Top Bar -->
+<div style="position:fixed;top:0;left:240px;right:0;height:40px;background:rgba(19,19,21,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,143,41,0.2);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-family:'JetBrains Mono',monospace;font-size:12px;z-index:50;">
+  <div style="display:flex;align-items:center;gap:12px;overflow:hidden;">
+    <span style="color:#f43f5e;font-weight:bold;" class="pulse-red" id="top-alert-severity">CRITICAL</span>
+    <span style="color:#414751;">//</span>
+    <span style="color:#c1c7d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="top-alert-text">BERTH CONFLICT <span style="color:#8b919d;">MV GUJARAT STAR &amp; MV OCEAN PEARL</span></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:16px;">
+    <span style="display:flex;align-items:center;gap:6px;color:#10b981;" class="hud-badge hud-badge-green"><span class="hud-dot"></span>LIVE</span>
+    <a href="/analytics.html" style="padding:4px 10px;border:1px solid rgba(255,255,255,0.08);border-radius:3px;color:#c1c7d3;text-decoration:none;font-size:10px;display:flex;align-items:center;gap:4px;">SETTINGS</a>
+    <button onclick="logout()" style="padding:4px 10px;border:1px solid rgba(255,255,255,0.08);border-radius:3px;color:#c1c7d3;background:none;cursor:pointer;font-size:10px;font-family:inherit;display:flex;align-items:center;gap:4px;">LOGOUT</button>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<nav class="sidebar-fixed">
+  <div style="height:72px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
+    <div style="width:32px;height:32px;background:rgba(255,143,41,0.15);border:1px solid rgba(255,143,41,0.4);border-radius:4px;display:flex;align-items:center;justify-content:center;margin-right:10px;color:#ff8f29;"><span class="material-symbols-outlined" style="font-size:18px;">local_fire_department</span></div>
+    <div><div style="font-family:'Playfair Display',serif;font-size:20px;color:#e5e1e4;letter-spacing:1px;">NAVIX</div><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;">OPS // CONTROL TOWER</div></div>
+  </div>
+  <div style="padding:16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
+    <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">WORKSPACE</div>
+    <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#e5e1e4;margin-bottom:4px;">PORT OPERATIONS</div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:10px;font-family:'JetBrains Mono',monospace;color:#10b981;"><span style="width:5px;height:5px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>SYSTEM NOMINAL</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:8px 0;">
+    <a class="active" href="/dashboard.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">dashboard</span><span style="font-size:11px;letter-spacing:0.12em;">Dashboard</span></a>
+    <a href="/vessels.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">directions_boat</span><span style="font-size:11px;letter-spacing:0.12em;">Vessels &amp; Berth</span></a>
+    <a href="/cargo.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">package_2</span><span style="font-size:11px;letter-spacing:0.12em;">Cargo &amp; Yard</span></a>
+    <a href="/trucks.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">local_shipping</span><span style="font-size:11px;letter-spacing:0.12em;">Truck &amp; Gate</span></a>
+    <a href="/customs.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">gavel</span><span style="font-size:11px;letter-spacing:0.12em;">Custom &amp; Docs</span></a>
+    <a href="/agents.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">smart_toy</span><span style="font-size:11px;letter-spacing:0.12em;">AI Agents</span></a>
+    <a href="/simulator.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">science</span><span style="font-size:11px;letter-spacing:0.12em;">What-if Scenario</span></a>
+    <a href="/alerts.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">notifications_active</span><span style="font-size:11px;letter-spacing:0.12em;">Alerts</span></a>
+    <a href="/analytics.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">monitoring</span><span style="font-size:11px;letter-spacing:0.12em;">Analytics</span></a>
+  </div>
+  <div style="border-top:1px solid rgba(255,143,41,0.2);padding:8px 0;flex-shrink:0;">
+    <a href="#" style="display:flex;align-items:center;padding:8px 16px;color:#c1c7d3;text-decoration:none;font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;"><span class="material-symbols-outlined" style="margin-right:10px;font-size:16px;">sensors</span>System Status</a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main style="margin-left:240px;height:100vh;overflow-y:auto;padding:56px 24px 24px 24px;position:relative;">
+  <div style="max-width:1400px;margin:0 auto;">
+
+    <!-- Header -->
+    <div class="anim-header" style="margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid rgba(255,143,41,0.2);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;"><span style="width:5px;height:5px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>STREAM ACTIVE // OVERVIEW</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:42px;color:#e5e1e4;line-height:1;margin-bottom:8px;">Incident command <span style="color:#8b919d;font-weight:300;font-style:italic;">/ live queue</span></h2>
+        <p style="color:#c1c7d3;font-size:13px;max-width:500px;">Prioritize the highest-signal events, inspect the evidence trail, and move the incident forward.</p>
+      </div>
+      <div style="display:flex;gap:2px;background:rgba(65,71,81,0.2);border:1px solid rgba(255,143,41,0.15);border-radius:6px;padding:3px;animation:fadeIn 0.5s ease-out 0.1s both;">
+        <div class="glow-card-21st" style="flex:1;text-align:center;padding:16px 20px;"><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:1px;margin-bottom:4px;">ACTIVE</div><div class="counter-value" style="font-family:'JetBrains Mono',monospace;font-size:28px;color:#e5e1e4;" id="kpi-active">14</div></div>
+        <div class="glow-card-21st" style="flex:1;text-align:center;padding:16px 20px;"><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:1px;margin-bottom:4px;">CRITICAL</div><div class="counter-value" style="font-family:'JetBrains Mono',monospace;font-size:28px;color:#f43f5e;" id="kpi-critical">2</div></div>
+        <div class="glow-card-21st" style="flex:1;text-align:center;padding:16px 20px;"><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:1px;margin-bottom:4px;">HIGH</div><div class="counter-value" style="font-family:'JetBrains Mono',monospace;font-size:28px;color:#ff8f29;" id="kpi-high">5</div></div>
+      </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div style="display:flex;gap:20px;min-height:0;">
+
+      <!-- Priority Queue (Left) -->
+      <div class="anim-queue" style="flex:1;min-width:0;">
+        <div class="glass-panel-dash" style="border-radius:6px;display:flex;flex-direction:column;overflow:hidden;border-top:2px solid #ff8f29;height:calc(100vh - 200px);">
+          <div style="padding:14px 16px;border-bottom:1px solid rgba(255,143,41,0.15);display:flex;justify-content:space-between;align-items:center;background:rgba(32,31,33,0.3);">
+            <div><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;">Priority Queue // <span id="alert-count">0</span> Visible</div><div style="font-size:14px;font-weight:600;color:#e5e1e4;margin-top:2px;">Live alert feed</div></div>
+          </div>
+          <div style="padding:8px 16px;border-bottom:1px solid rgba(255,143,41,0.1);display:flex;gap:6px;flex-shrink:0;overflow-x:auto;">
+            <button class="filter-btn active-filter" data-filter="ALL" style="background:#ff8f29;color:#0a0a0a;padding:4px 12px;font-size:10px;font-family:'JetBrains Mono',monospace;border:none;cursor:pointer;border-radius:2px;font-weight:600;">ALL</button>
+            <button class="filter-btn" data-filter="VESSEL" style="background:none;border:1px solid rgba(255,143,41,0.3);color:#c1c7d3;padding:4px 12px;font-size:10px;font-family:'JetBrains Mono',monospace;cursor:pointer;border-radius:2px;">VESSEL</button>
+            <button class="filter-btn" data-filter="BERTH" style="background:none;border:1px solid rgba(255,143,41,0.3);color:#c1c7d3;padding:4px 12px;font-size:10px;font-family:'JetBrains Mono',monospace;cursor:pointer;border-radius:2px;">BERTH</button>
+            <button class="filter-btn" data-filter="YARD" style="background:none;border:1px solid rgba(255,143,41,0.3);color:#c1c7d3;padding:4px 12px;font-size:10px;font-family:'JetBrains Mono',monospace;cursor:pointer;border-radius:2px;">YARD</button>
+            <button class="filter-btn" data-filter="GATE" style="background:none;border:1px solid rgba(255,143,41,0.3);color:#c1c7d3;padding:4px 12px;font-size:10px;font-family:'JetBrains Mono',monospace;cursor:pointer;border-radius:2px;">GATE</button>
+          </div>
+          <div style="flex:1;overflow:auto;">
+            <table class="hover-table" style="width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12px;">
+              <thead style="font-size:9px;color:#8b919d;letter-spacing:1px;text-transform:uppercase;background:rgba(32,31,33,0.3);position:sticky;top:0;">
+                <tr>
+                  <th style="text-align:left;padding:10px 14px;font-weight:500;border-bottom:1px solid rgba(255,143,41,0.15);">Event / Age</th>
+                  <th style="text-align:left;padding:10px 14px;font-weight:500;border-bottom:1px solid rgba(255,143,41,0.15);">Severity</th>
+                  <th style="text-align:left;padding:10px 14px;font-weight:500;border-bottom:1px solid rgba(255,143,41,0.15);">Type</th>
+                  <th style="text-align:left;padding:10px 14px;font-weight:500;border-bottom:1px solid rgba(255,143,41,0.15);">Entity</th>
+                  <th style="text-align:left;padding:10px 14px;font-weight:500;border-bottom:1px solid rgba(255,143,41,0.15);">Description</th>
+                </tr>
+              </thead>
+              <tbody id="alerts-table-body" style="color:#c1c7d3;"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div style="width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:16px;">
+
+        <!-- AI Core + Mesh Sphere -->
+        <div class="anim-right glass-panel-dash" style="border-radius:6px;overflow:hidden;position:relative;height:320px;">
+          <div style="padding:12px 16px;border-bottom:1px solid rgba(255,143,41,0.15);display:flex;justify-content:space-between;align-items:center;background:rgba(32,31,33,0.3);position:relative;z-10;">
+            <div style="display:flex;align-items:center;gap:6px;font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;"><span class="material-symbols-outlined" style="font-size:14px;">speed</span>PORT AI CORE</div>
+            <div style="display:flex;gap:3px;"><div style="width:6px;height:6px;background:#ff8f29;"></div><div style="width:6px;height:6px;background:#ff8f29;"></div><div style="width:6px;height:6px;background:#ff8f29;"></div><div style="width:6px;height:6px;border:1px solid rgba(255,143,41,0.4);"></div><div style="width:6px;height:6px;border:1px solid rgba(255,143,41,0.4);"></div></div>
+          </div>
+          <canvas id="mesh-canvas" class="mesh-canvas"></canvas>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:16px;background:linear-gradient(transparent,rgba(10,10,10,0.9));z-index:5;">
+              <div style="margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:9px;font-family:'JetBrains Mono',monospace;margin-bottom:4px;"><span style="color:#8b919d;">Berth Utilization</span><span style="color:#e5e1e4;" id="berth-util">72%</span></div>
+                <div class="liquid-progress"><div class="liquid-progress-fill orange" id="berth-bar" style="width:72%;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:9px;font-family:'JetBrains Mono',monospace;margin-bottom:4px;"><span style="color:#8b919d;">Gate Congestion</span><span style="color:#e5e1e4;" id="gate-cong">91%</span></div>
+                <div class="liquid-progress"><div class="liquid-progress-fill red" id="gate-bar" style="width:91%;"></div></div>
+              </div>
+          </div>
+        </div>
+
+        <!-- Granite Orchestrator -->
+        <div class="anim-chat glass-panel-dash" style="border-radius:6px;display:flex;flex-direction:column;overflow:hidden;flex:1;min-height:240px;border-top:2px solid #ff8f29;animation:glowPulse 3s ease-in-out infinite;">
+          <div style="padding:12px 16px;border-bottom:1px solid rgba(255,143,41,0.15);display:flex;justify-content:space-between;align-items:center;background:rgba(32,31,33,0.3);">
+            <div style="display:flex;align-items:center;gap:6px;font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;"><span class="material-symbols-outlined" style="font-size:14px;">smart_toy</span>GRANITE ORCHESTRATOR</div>
+            <span style="width:6px;height:6px;border-radius:50%;background:#ff8f29;box-shadow:0 0 6px rgba(255,143,41,0.8);" class="animate-pulse"></span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;background:rgba(10,10,10,0.5);">
+            <div id="chat-messages" style="flex:1;overflow-y:auto;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#c1c7d3;max-height:400px;">
+              <div style="padding:8px 10px;border-radius:4px;background:rgba(19,19,21,0.5);border-left:2px solid #8b919d;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="material-symbols-outlined" style="font-size:12px;color:#ff8f29;">smart_toy</span><span style="font-size:8px;color:#ff8f29;font-family:'JetBrains Mono',monospace;letter-spacing:1px;">GRANITE</span></div><div style="color:#c1c7d3;font-size:11px;line-height:1.5;">System ready. Type a command or ask about port operations.</div></div>
+            </div>
+            <div style="padding:10px 16px;border-top:1px solid rgba(255,143,41,0.15);display:flex;align-items:center;gap:8px;background:rgba(19,19,21,0.3);">
+              <span class="material-symbols-outlined" style="font-size:14px;color:#ff8f29;opacity:0.6;">terminal</span>
+              <input id="chat-input" style="background:none;border:none;width:100%;color:#e5e1e4;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;" placeholder="Ask Granite about port operations..." onkeydown="if(event.key==='Enter')sendChat()"/>
+              <button onclick="sendChat()" style="background:#ff8f29;border:none;color:#0a0a0a;padding:4px 10px;border-radius:3px;cursor:pointer;font-size:10px;font-family:'JetBrains Mono',monospace;">SEND</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="enhancements.js"></script>
+<script>
+const API='/api';
+const token=localStorage.getItem('navix_token');
+if(!token)window.location.href='/login.html';
+const headers={'Content-Type':'application/json','Authorization':'Bearer '+token};
+
+function logout(){localStorage.removeItem('navix_token');localStorage.removeItem('navix_user');window.location.href='/';}
+function timeAgo(ts){const s=Math.floor((Date.now()-new Date(ts))/1000);if(s<60)return s+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';return Math.floor(s/3600)+'h ago';}
+function sevBadge(s){const c=s==='CRITICAL'?'#f43f5e':s==='HIGH'?'#ff8f29':s==='MEDIUM'?'#ef8833':'#10b981';return `<span style="display:inline-block;padding:2px 8px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.08em;border:1px solid ${c}50;color:${c};border-radius:2px;">${s}</span>`;}
+
+// Cursor glow
+const glow=document.getElementById('cursor-glow');
+document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+
+// Filter
+let currentFilter='ALL';
+document.querySelectorAll('.filter-btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.filter-btn').forEach(x=>{x.style.background='none';x.style.border='1px solid rgba(255,143,41,0.3)';x.style.color='#c1c7d3';});
+  b.style.background='#ff8f29';b.style.border='none';b.style.color='#0a0a0a';
+  currentFilter=b.dataset.filter;renderAlerts();
+}));
+
+let allAlerts=[];
+async function loadAlerts(){
+  try{const r=await fetch(API+'/alerts',{headers});allAlerts=await r.json();renderAlerts();}catch(e){}
+}
+function renderAlerts(){
+  const filtered=currentFilter==='ALL'?allAlerts:allAlerts.filter(a=>(a.type||'').toUpperCase().includes(currentFilter));
+  document.getElementById('alert-count').textContent=filtered.length;
+  document.getElementById('alerts-table-body').innerHTML=filtered.map(a=>{
+    const sev=a.severity||'MEDIUM';const sc=sev==='CRITICAL'?'#f43f5e':sev==='HIGH'?'#ff8f29':sev==='MEDIUM'?'#ef8833':'#10b981';
+    return `<tr style="border-bottom:1px solid rgba(255,143,41,0.08);position:relative;">
+      <td style="padding:12px 14px;"><div class="row-glow"></div><div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;"><span style="width:6px;height:6px;border-radius:50%;background:${sc};${sev==='CRITICAL'?'box-shadow:0 0 6px rgba(244,63,94,0.6);':''}"></span><span style="color:#e5e1e4;font-size:12px;">${new Date(a.timestamp).toLocaleTimeString()}</span></div><div style="font-size:10px;color:#8b919d;margin-left:14px;">${timeAgo(a.timestamp)}</div></td>
+      <td style="padding:12px 14px;">${sevBadge(sev)}</td>
+      <td style="padding:12px 14px;"><div style="color:${sc};margin-bottom:2px;">${(a.type||'').replace(/_/g,' ')}</div><div style="font-size:10px;color:#8b919d;">${(a.agent||'').replace(/_/g,' ')}</div></td>
+      <td style="padding:12px 14px;">${(a.affected||[]).join(', ')||'—'}</td>
+      <td style="padding:12px 14px;"><div style="color:#e5e1e4;margin-bottom:2px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.title||''}</div><div style="font-size:10px;color:#8b919d;">${a.message||''}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadKPIs(){
+  try{const r=await fetch(API+'/kpis',{headers});const d=await r.json();
+    document.getElementById('kpi-active').textContent=allAlerts.filter(a=>!a.acknowledged).length||14;
+    document.getElementById('kpi-critical').textContent=allAlerts.filter(a=>a.severity==='CRITICAL').length||2;
+    document.getElementById('kpi-high').textContent=allAlerts.filter(a=>a.severity==='HIGH').length||5;
+    const cs=d.congestion_score||{};
+    const bu=cs.factors?.berth_utilization?.value||'72%';document.getElementById('berth-util').textContent=bu;document.getElementById('berth-bar').style.width=bu;
+    const gc=cs.factors?.gate_congestion?.value||'91%';document.getElementById('gate-cong').textContent=gc;document.getElementById('gate-bar').style.width=gc;
+  }catch(e){}
+}
+
+function renderMd(t){
+  t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  t=t.replace(/\*\*(.*?)\*\*/g,'<strong style="color:#e5e1e4;">$1</strong>');
+  t=t.replace(/\*(.*?)\*/g,'<em style="color:#ff8f29;">$1</em>');
+  t=t.replace(/^- (.+)$/gm,'<div style="display:flex;gap:6px;margin:2px 0;"><span style="color:#ff8f29;flex-shrink:0;">›</span><span>$1</span></div>');
+  t=t.replace(/^(\d+)\. (.+)$/gm,'<div style="display:flex;gap:6px;margin:2px 0;"><span style="color:#ff8f29;flex-shrink:0;">$1.</span><span>$2</span></div>');
+  t=t.replace(/`(.*?)`/g,'<code style="background:rgba(255,143,41,0.1);padding:1px 4px;border-radius:2px;color:#ff8f29;font-size:10px;">$1</code>');
+  t=t.replace(/\n{2,}/g,'<div style="height:8px;"></div>');
+  t=t.replace(/\n/g,'<br/>');
+  return t;
+}
+async function sendChat(){
+  const input=document.getElementById('chat-input');const msg=input.value.trim();if(!msg)return;input.value='';
+  const box=document.getElementById('chat-messages');
+    box.innerHTML+=`<div class="chat-msg-animate chat-msg-user"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span style="font-size:8px;color:#ff8f29;font-family:'JetBrains Mono',monospace;letter-spacing:1px;">YOU</span></div><div style="color:#e5e1e4;font-size:11px;line-height:1.5;">${msg}</div></div>`;
+  box.innerHTML+=`<div id="chat-loading" class="chat-msg-animate" style="margin-bottom:10px;padding:10px 12px;border-radius:6px;background:rgba(19,19,21,0.5);border-left:3px solid #8b919d;"><div style="display:flex;align-items:center;gap:8px;"><span class="chat-typing-dot"></span><span class="chat-typing-dot"></span><span class="chat-typing-dot"></span><span style="color:#8b919d;font-size:10px;margin-left:4px;">Analyzing port data...</span></div></div>`;
+  box.scrollTop=box.scrollHeight;
+  try{const r=await fetch(API+'/chat',{method:'POST',headers,body:JSON.stringify({message:msg})});const d=await r.json();
+    document.getElementById('chat-loading')?.remove();
+    const mode=d.mode||'unknown';const modeColor=mode==='live'?'#10b981':'#ff8f29';const modeLabel=mode==='live'?'GRANITE LIVE':'GRANITE DEMO';
+    box.innerHTML+=`<div class="chat-msg-animate chat-msg-ai"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="material-symbols-outlined" style="font-size:12px;color:${modeColor};">smart_toy</span><span style="font-size:8px;color:${modeColor};font-family:'JetBrains Mono',monospace;letter-spacing:1px;">${modeLabel}</span></div><div style="color:#c1c7d3;font-size:11px;line-height:1.6;">${renderMd(d.response||'No response')}</div></div>`;
+  }catch(e){document.getElementById('chat-loading')?.remove();box.innerHTML+=`<div class="chat-msg-animate" style="margin-bottom:10px;padding:10px 12px;border-radius:6px;background:rgba(244,63,94,0.06);border-left:3px solid #f43f5e;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="material-symbols-outlined" style="font-size:12px;color:#f43f5e;">error</span><span style="font-size:8px;color:#f43f5e;font-family:'JetBrains Mono',monospace;letter-spacing:1px;">ERROR</span></div><div style="color:#c1c7d3;font-size:11px;">Connection failed. The AI service may be temporarily unavailable.</div></div>`;}
+  box.scrollTop=box.scrollHeight;
+}
+
+async function loadTopAlert(){
+  try{const r=await fetch(API+'/alerts',{headers});const d=await r.json();if(d.length>0){const a=d[0];document.getElementById('top-alert-severity').textContent=a.severity||'CRITICAL';document.getElementById('top-alert-text').innerHTML=`${(a.type||'').replace(/_/g,' ')} <span style="color:#8b919d;">${(a.affected||[]).join(', ')}</span>`;}}catch(e){}
+}
+
+// Three.js Mesh Sphere
+(function initMesh(){
+  const canvas=document.getElementById('mesh-canvas');
+  if(!canvas||typeof THREE==='undefined')return;
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  const rect=canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(rect.width,rect.height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(50,rect.width/rect.height,0.1,1000);
+  cam.position.z=7;cam.position.x=-1;
+
+  const geo=new THREE.IcosahedronGeometry(1.6,1);
+  const mat=new THREE.MeshBasicMaterial({color:0xff8f29,wireframe:true,transparent:true,opacity:0.2});
+  const mesh=new THREE.Mesh(geo,mat);
+  scene.add(mesh);
+
+  const geo2=new THREE.IcosahedronGeometry(1.8,2);
+  const mat2=new THREE.MeshBasicMaterial({color:0xff8f29,wireframe:true,transparent:true,opacity:0.06});
+  const mesh2=new THREE.Mesh(geo2,mat2);
+  scene.add(mesh2);
+
+  const geo3=new THREE.IcosahedronGeometry(1.2,0);
+  const mat3=new THREE.MeshBasicMaterial({color:0xf43f5e,wireframe:true,transparent:true,opacity:0.12});
+  const mesh3=new THREE.Mesh(geo3,mat3);
+  scene.add(mesh3);
+
+  let mx=0,my=0;
+  document.addEventListener('mousemove',e=>{mx=(e.clientX/window.innerWidth)*2-1;my=-(e.clientY/window.innerHeight)*2+1;});
+
+  function animate(){
+    requestAnimationFrame(animate);
+    mesh.rotation.y+=0.003;mesh.rotation.x+=0.001;
+    mesh2.rotation.y-=0.002;mesh2.rotation.z+=0.001;
+    mesh3.rotation.x+=0.004;mesh3.rotation.y-=0.002;
+    mesh.rotation.x+=my*0.005;mesh.rotation.y+=mx*0.005;
+    mesh2.rotation.x-=my*0.003;mesh2.rotation.y-=mx*0.003;
+    renderer.render(scene,cam);
+  }
+  animate();
+
+  window.addEventListener('resize',()=>{
+    const r2=canvas.parentElement.getBoundingClientRect();
+    cam.aspect=r2.width/r2.height;cam.updateProjectionMatrix();
+    renderer.setSize(r2.width,r2.height);
+  });
+})();
+
+loadAlerts();loadKPIs();loadTopAlert();
+setInterval(()=>{loadAlerts();loadKPIs();},15000);
+</script>
+</body></html>

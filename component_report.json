@@ -1,0 +1,168 @@
+{
+  "components": [
+    {
+      "id": 5328,
+      "slug": "glowing-card",
+      "author": "ravikatiyar162",
+      "use_case": "kpi_cards",
+      "description": "Glassmorphic stat card with glow",
+      "code_length": 121,
+      "css_patterns": {},
+      "js_patterns": {}
+    },
+    {
+      "id": 6014,
+      "slug": "cybernetic-bento-grid",
+      "author": "dhileepkumargm",
+      "use_case": "feature_grid",
+      "description": "Glowing border grid with scan effect",
+      "code_length": 189,
+      "css_patterns": {
+        "tailwind": 1
+      },
+      "js_patterns": {}
+    },
+    {
+      "id": 5983,
+      "slug": "cybernetic-grid-shader",
+      "author": "dhileepkumargm",
+      "use_case": "backgrounds",
+      "description": "Interactive rippling grid background",
+      "code_length": 209,
+      "css_patterns": {
+        "tailwind": 1
+      },
+      "js_patterns": {}
+    },
+    {
+      "id": 18487,
+      "slug": "geometric-orb",
+      "author": "uicapsule",
+      "use_case": "mesh_spheres",
+      "description": "3D wireframe sphere with latitude lines",
+      "code_length": 218,
+      "css_patterns": {
+        "tailwind": 1
+      },
+      "js_patterns": {}
+    },
+    {
+      "id": 2549,
+      "slug": "hud-status-1",
+      "author": "isaiahbjork",
+      "use_case": "status_badges",
+      "description": "Glowing HUD status badge",
+      "code_length": 255,
+      "css_patterns": {
+        "tailwind": 1
+      },
+      "js_patterns": {}
+    },
+    {
+      "id": 8575,
+      "slug": "animated-badge",
+      "author": "karthikmudunuri",
+      "use_case": "status_badges",
+      "description": "Pulsing dot badge with entrance animation",
+      "code_length": 235,
+      "css_patterns": {},
+      "js_patterns": {
+        "colors": 1
+      }
+    },
+    {
+      "id": 20459,
+      "slug": "basic-number-ticker",
+      "author": "danielpetho",
+      "use_case": "kpi_cards",
+      "description": "Animated number counter",
+      "code_length": 658,
+      "css_patterns": {
+        "tailwind": 2
+      },
+      "js_patterns": {}
+    },
+    {
+      "id": 6121,
+      "slug": "interactive-frosted-glass-card",
+      "author": "dhileepkumargm",
+      "use_case": "feature_cards",
+      "description": "Frosted glass with particle field",
+      "code_length": 153,
+      "css_patterns": {},
+      "js_patterns": {}
+    },
+    {
+      "id": 9935,
+      "slug": "bolt-style-chat",
+      "author": "hurerag24",
+      "use_case": "chat",
+      "description": "AI chat interface with glow",
+      "code_length": 132,
+      "css_patterns": {},
+      "js_patterns": {}
+    },
+    {
+      "id": 10378,
+      "slug": "table",
+      "author": "micka_design",
+      "use_case": "data_tables",
+      "description": "Proximity hover table",
+      "code_length": 1285,
+      "css_patterns": {
+        "tailwind": 3
+      },
+      "js_patterns": {}
+    },
+    {
+      "id": 14831,
+      "slug": "progressive-flux-loader",
+      "author": "ruixen.ui",
+      "use_case": "progress_bars",
+      "description": "Glowing flux progress bar",
+      "code_length": 881,
+      "css_patterns": {
+        "tailwind": 1
+      },
+      "js_patterns": {}
+    },
+    {
+      "id": 20005,
+      "slug": "loaders-liquid-progress",
+      "author": "animbits",
+      "use_case": "progress_bars",
+      "description": "Liquid-fill progress bar",
+      "code_length": 824,
+      "css_patterns": {
+        "tailwind": 3
+      },
+      "js_patterns": {}
+    },
+    {
+      "id": 4634,
+      "slug": "line-chart",
+      "author": "LegionWebDev",
+      "use_case": "charts",
+      "description": "Glowing line chart",
+      "code_length": 2144,
+      "css_patterns": {
+        "tailwind": 2
+      },
+      "js_patterns": {}
+    },
+    {
+      "id": 4612,
+      "slug": "bar-chart",
+      "author": "LegionWebDev",
+      "use_case": "charts",
+      "description": "Glowing bar chart",
+      "code_length": 2678,
+      "css_patterns": {
+        "tailwind": 3
+      },
+      "js_patterns": {}
+    }
+  ],
+  "total_css_added": 7277,
+  "timestamp": "2026-08-21 15:05:28"
+}

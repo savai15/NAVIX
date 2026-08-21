@@ -1,15 +1,186 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Port AI Control Tower</title>
-    <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      body { background: #0a0e1a; color: #e2e8f0; font-family: -apple-system, 'Segoe UI', system-ui, sans-serif; }
-    </style>
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
-</html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NAVIX - Port AI Control Tower</title>
+<link rel="stylesheet" href="theme.css"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { background-color: #0d0b0a; background-image: radial-gradient(circle at var(--mouse-x,50%) var(--mouse-y,50%), rgba(255,157,92,0.1) 0%, transparent 20%), radial-gradient(circle at 80% 20%, rgba(255,157,92,0.05) 0%, transparent 40%), radial-gradient(circle at 20% 80%, rgba(255,157,92,0.03) 0%, transparent 40%); }
+.telemetry-glow { box-shadow: 0 0 30px rgba(255,143,41,0.15), 0 0 60px rgba(255,143,41,0.08), inset 0 0 30px rgba(255,143,41,0.05); border: 1px solid rgba(255,143,41,0.3); position: relative; }
+.telemetry-glow::before { content: ''; position: absolute; inset: -2px; border: 1px solid rgba(255,143,41,0.15); border-radius: inherit; pointer-events: none; }
+.telemetry-glow::after { content: ''; position: absolute; inset: -8px; border: 1px solid rgba(255,143,41,0.08); border-radius: inherit; pointer-events: none; animation: pulseGlow 3s ease-in-out infinite; }
+@keyframes pulseGlow { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+</style>
+</head>
+<body class="text-on-surface min-h-screen relative overflow-x-hidden selection:bg-primary/20 selection:text-primary flex flex-col font-body-base">
+<canvas id="particle-canvas"></canvas>
+<div class="scan-line"></div>
+<div class="fixed inset-0 tech-grid z-0 parallax" data-speed="0.1"></div>
+
+<nav class="w-full h-16 thin-border-b flex items-center justify-between px-12 relative z-50 bg-background/80 backdrop-blur-md">
+  <div class="flex items-center gap-4">
+    <div class="w-6 h-6 border border-primary/50 flex items-center justify-center"><div class="w-2 h-2 bg-primary"></div></div>
+    <span class="font-label-caps text-[10px] uppercase tracking-widest text-on-surface">NAVIX // CONTROL TOWER</span>
+  </div>
+  <div class="hidden md:flex items-center gap-8 font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">
+    <a class="hover:text-primary transition-colors" href="#">Vessels</a>
+    <a class="hover:text-primary transition-colors" href="#">Cargo</a>
+    <a class="hover:text-primary transition-colors" href="#">Trucks</a>
+    <a class="hover:text-primary transition-colors" href="#">Customs</a>
+  </div>
+  <div class="flex items-center gap-6">
+    <a class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest hover:text-primary transition-colors flex items-center gap-2" href="/login.html">
+      ENTER CONTROL TOWER <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+    </a>
+  </div>
+</nav>
+
+<div class="w-full thin-border-b py-2 px-12 overflow-hidden relative z-40 bg-surface-container-lowest/80 flex gap-8 items-center text-[10px] font-mono-data text-on-surface-variant/50 uppercase tracking-widest whitespace-nowrap">
+  <span>VESSEL SCHEDULING /</span><span>CARGO PLANNING /</span><span>TRUCK ROUTING /</span><span>CUSTOMS INTELLIGENCE /</span><span>GRANITE AI GROUNDED /</span><span>WEBSOCKET LIVE FEED /</span>
+  <span>VESSEL SCHEDULING /</span><span>CARGO PLANNING /</span><span>TRUCK ROUTING /</span><span>CUSTOMS INTELLIGENCE /</span>
+</div>
+
+<main class="flex-1 relative z-10 flex flex-col min-h-screen">
+  <section class="relative min-h-[90vh] flex items-center px-4 md:px-12 py-24 overflow-hidden scroll-animate">
+    <div class="wireframe-globe parallax" data-speed="0.3"></div>
+    <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start relative z-10">
+      <div class="lg:col-span-7 space-y-8 parallax" data-speed="0.15">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-[1px] bg-primary"></div>
+          <span class="font-label-caps text-[10px] text-primary tracking-widest uppercase">SYSTEM: NAVIX V2.4 // OPERATIONAL</span>
+        </div>
+        <h1 class="font-display-xl text-[64px] md:text-[96px] text-on-surface leading-[0.95]">
+          Orchestrate<br/><span class="italic text-on-surface-variant">Port Logistics</span><br/>at the speed<br/>of the signal.
+        </h1>
+        <p class="font-body-lg text-[16px] text-on-surface-variant max-w-md mt-8">
+          NAVIX is a multi-agent control tower for Deendayal Port Authority teams that need the verdict, the evidence, and the next move before the congestion compounds.<span class="cursor-blink"></span>
+        </p>
+        <div class="pt-8 flex flex-col sm:flex-row gap-4 items-start font-label-caps text-[10px] uppercase tracking-widest">
+          <a href="/login.html" class="bg-primary text-background px-6 py-4 hover:bg-primary/90 transition-colors flex items-center gap-2">
+            ENTER CONTROL TOWER <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+          </a>
+          <a href="#features" class="border border-outline px-6 py-4 hover:bg-surface-container transition-colors flex items-center gap-2">
+            READ THE BRIEF <span class="material-symbols-outlined text-[14px]">arrow_downward</span>
+          </a>
+        </div>
+        <div class="flex border-y border-outline mt-16 w-max">
+          <div class="px-6 py-4 thin-border-r"><div class="font-label-caps text-[10px] text-on-surface-variant uppercase mb-2">Efficiency Gain</div><div class="font-data-metric text-[36px] text-primary">34.2%</div></div>
+          <div class="px-6 py-4 thin-border-r"><div class="font-label-caps text-[10px] text-on-surface-variant uppercase mb-2">Systems Green</div><div class="font-data-metric text-[36px] text-primary">12</div></div>
+          <div class="px-6 py-4"><div class="font-label-caps text-[10px] text-on-surface-variant uppercase mb-2">AI Agents</div><div class="font-data-metric text-[36px] text-primary">4</div></div>
+        </div>
+      </div>
+      <div class="lg:col-span-5 relative mt-12 lg:mt-0 parallax" data-speed="0.05">
+        <div class="glass-panel p-6 w-full max-w-md ml-auto animate-float telemetry-glow">
+          <div class="flex justify-between items-center mb-8 pb-4 thin-border-b">
+            <span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">FIELD TELEMETRY</span>
+            <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-green-500"></div><span class="font-label-caps text-[10px] text-green-500 uppercase tracking-widest">LIVE</span></div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 mb-8">
+            <div><div class="font-label-caps text-[10px] text-on-surface-variant uppercase mb-2">ACCURACY METRIC</div><div class="font-data-metric text-[32px] text-primary">0.984</div><div class="font-mono-data text-[10px] text-on-surface-variant mt-1">F1 // DPA2023</div></div>
+            <div><div class="font-label-caps text-[10px] text-on-surface-variant uppercase mb-2">TRIAGE LATENCY</div><div class="font-data-metric text-[32px] text-primary">&lt;1s</div><div class="font-mono-data text-[10px] text-on-surface-variant mt-1">classifier + context</div></div>
+          </div>
+          <div class="bg-surface-container-lowest border border-outline p-4 mb-6">
+            <div class="flex justify-between items-center mb-2"><span class="font-label-caps text-[10px] text-on-surface-variant uppercase">ACTIVE MODULES</span><div class="flex gap-1"><div class="w-2 h-2 bg-primary"></div><div class="w-2 h-2 bg-primary"></div><div class="w-2 h-2 bg-primary"></div><div class="w-2 h-2 border border-primary/50"></div><div class="w-2 h-2 border border-primary/50"></div></div></div>
+            <div class="font-mono-data text-[11px] text-on-surface tracking-wide">VESSEL → CARGO → GATE</div>
+          </div>
+          <div class="space-y-2 font-mono-data text-[11px] text-on-surface-variant">
+            <div class="flex gap-2"><span class="text-primary">&gt;</span><span>raw manifest arrives</span></div>
+            <div class="flex gap-2"><span class="text-primary">&gt;</span><span>agents isolate the meaningful parts</span></div>
+            <div class="flex gap-2"><span class="text-primary">&gt;</span><span>operator gets a bounded decision</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="border-t border-outline py-24 px-4 md:px-12 bg-surface-container-lowest/50">
+    <div class="w-full max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row gap-12 mb-16 scroll-animate">
+        <div class="md:w-1/3">
+          <div class="font-label-caps text-[10px] text-primary uppercase tracking-widest mb-4">THE OPERATING MODEL</div>
+          <h2 class="font-headline-lg text-[48px] text-on-surface leading-tight">Three passes. One<br/><span class="italic">clear answer.</span></h2>
+        </div>
+        <div class="md:w-1/2 text-on-surface-variant font-body-base">
+          <p class="max-w-md mt-8">The pipeline is deliberately linear. Each stage removes a different kind of uncertainty — open a stage to see exactly what it does and what it hands forward.</p>
+          <div class="mt-8 flex items-center gap-3 px-4 py-2 border border-outline w-max bg-surface-container-lowest">
+            <span class="font-mono-data text-[12px] text-on-surface-variant">Powered by</span>
+            <div class="h-4 w-px bg-outline"></div>
+            <span class="font-label-caps text-[11px] text-on-surface">IBM Granite AI</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 border border-outline bg-surface-container-lowest">
+        <div class="p-8 thin-border-r relative group domain-card pattern-dots scroll-animate stagger-1" onclick="toggleCard(this)">
+          <div class="flex justify-between items-start mb-16"><span class="font-mono-data text-xs text-on-surface-variant">01</span><div class="w-1.5 h-1.5 bg-primary rotate-45"></div></div>
+          <h3 class="font-headline-lg text-[24px] italic text-on-surface mb-4">Vessel Scheduling.</h3>
+          <p class="font-body-base text-sm text-on-surface-variant mb-8">Predictive berth allocation and automated sequencing based on tide, draft, and cargo priority data.</p>
+          <div class="card-content expanded"><div class="card-inner">
+            <div class="border border-outline p-4 bg-background mb-8">
+              <div class="flex justify-between py-1 thin-border-b mb-1"><span class="font-mono-data text-[10px] text-on-surface-variant">MODEL</span><span class="font-mono-data text-[10px] text-on-surface">Granite 13B</span></div>
+              <div class="flex justify-between py-1 thin-border-b mb-1"><span class="font-mono-data text-[10px] text-on-surface-variant">OUTPUT</span><span class="font-mono-data text-[10px] text-on-surface">berth allocation</span></div>
+              <div class="flex justify-between py-1"><span class="font-mono-data text-[10px] text-on-surface-variant">LATENCY</span><span class="font-mono-data text-[10px] text-on-surface">~120ms</span></div>
+            </div>
+            <div class="space-y-1 font-mono-data text-[10px] text-on-surface-variant mb-12">
+              <div class="text-primary">&gt; normalize the raw AIS record</div>
+              <div class="text-primary">&gt; score priority across 4 bands</div>
+              <div class="text-primary">&gt; drop conflicting slots</div>
+            </div>
+          </div></div>
+          <div class="flex justify-between items-center font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant mt-auto pt-8"><span>VESSEL // AGENT STAGE</span><span class="text-primary cursor-pointer hover:underline toggle-text">COLLAPSE ×</span></div>
+        </div>
+        <div class="p-8 thin-border-r relative domain-card pattern-lines flex flex-col scroll-animate stagger-2" onclick="toggleCard(this)">
+          <div class="flex justify-between items-start mb-16"><span class="font-mono-data text-xs text-on-surface-variant">02</span><div class="w-1.5 h-1.5 bg-primary rotate-45 opacity-50"></div></div>
+          <h3 class="font-headline-lg text-[24px] italic text-on-surface mb-4">Cargo Planning.</h3>
+          <p class="font-body-base text-sm text-on-surface-variant mb-8">Dynamic yard optimization optimizing stacking algorithms to minimize re-handling operations.</p>
+          <div class="card-content"><div class="card-inner">
+            <div class="border border-outline p-4 bg-background mb-8">
+              <div class="flex justify-between py-1 thin-border-b mb-1"><span class="font-mono-data text-[10px] text-on-surface-variant">MODEL</span><span class="font-mono-data text-[10px] text-on-surface">Granite 8B</span></div>
+              <div class="flex justify-between py-1 thin-border-b mb-1"><span class="font-mono-data text-[10px] text-on-surface-variant">OUTPUT</span><span class="font-mono-data text-[10px] text-on-surface">yard map update</span></div>
+              <div class="flex justify-between py-1"><span class="font-mono-data text-[10px] text-on-surface-variant">LATENCY</span><span class="font-mono-data text-[10px] text-on-surface">~85ms</span></div>
+            </div>
+            <div class="space-y-1 font-mono-data text-[10px] text-on-surface-variant mb-12">
+              <div class="text-primary">&gt; parse manifest categories</div>
+              <div class="text-primary">&gt; locate optimal stack sectors</div>
+              <div class="text-primary">&gt; queue re-handle events</div>
+            </div>
+          </div></div>
+          <div class="flex justify-between items-center font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant mt-auto pt-8"><span>CARGO // AGENT STAGE</span><span class="text-primary cursor-pointer hover:underline toggle-text">EXPAND +</span></div>
+        </div>
+        <div class="p-8 relative domain-card pattern-crosshatch flex flex-col scroll-animate stagger-3" onclick="toggleCard(this)">
+          <div class="flex justify-between items-start mb-16"><span class="font-mono-data text-xs text-on-surface-variant">03</span><div class="w-1.5 h-1.5 bg-primary rotate-45 opacity-50"></div></div>
+          <h3 class="font-headline-lg text-[24px] italic text-on-surface mb-4">Truck Routing.</h3>
+          <p class="font-body-base text-sm text-on-surface-variant mb-8">Gate congestion prediction and automated slot booking to ensure fluid hinterland connectivity.</p>
+          <div class="card-content"><div class="card-inner">
+            <div class="border border-outline p-4 bg-background mb-8">
+              <div class="flex justify-between py-1 thin-border-b mb-1"><span class="font-mono-data text-[10px] text-on-surface-variant">MODEL</span><span class="font-mono-data text-[10px] text-on-surface">Granite 3B Edge</span></div>
+              <div class="flex justify-between py-1 thin-border-b mb-1"><span class="font-mono-data text-[10px] text-on-surface-variant">OUTPUT</span><span class="font-mono-data text-[10px] text-on-surface">gate pass token</span></div>
+              <div class="flex justify-between py-1"><span class="font-mono-data text-[10px] text-on-surface-variant">LATENCY</span><span class="font-mono-data text-[10px] text-on-surface">~45ms</span></div>
+            </div>
+            <div class="space-y-1 font-mono-data text-[10px] text-on-surface-variant mb-12">
+              <div class="text-primary">&gt; verify transporter ID</div>
+              <div class="text-primary">&gt; match to cargo availability</div>
+              <div class="text-primary">&gt; issue time-bounded slot</div>
+            </div>
+          </div></div>
+          <div class="flex justify-between items-center font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant mt-auto pt-8"><span>GATE // AGENT STAGE</span><span class="text-primary cursor-pointer hover:underline toggle-text">EXPAND +</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let mouseX=window.innerWidth/2,mouseY=window.innerHeight/2;
+document.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY;document.documentElement.style.setProperty('--mouse-x',(mouseX/window.innerWidth)*100+'%');document.documentElement.style.setProperty('--mouse-y',(mouseY/window.innerHeight)*100+'%');});
+window.addEventListener('scroll',()=>{document.querySelectorAll('.parallax').forEach(el=>{const speed=el.getAttribute('data-speed')||0.2;el.style.transform=`translateY(${window.scrollY*speed}px)`;});});
+const canvas=document.getElementById('particle-canvas'),ctx=canvas.getContext('2d');
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();
+const particles=[];for(let i=0;i<40;i++)particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,size:Math.random()*2+0.5,vx:(Math.random()-0.5)*0.5,vy:(Math.random()-0.5)*0.5,update(){this.x+=this.vx;this.y+=this.vy;const dx=mouseX-this.x,dy=mouseY-this.y,d=Math.sqrt(dx*dx+dy*dy);if(d<150){this.x+=dx*0.01;this.y+=dy*0.01;}else{if(this.x<0||this.x>canvas.width)this.vx*=-1;if(this.y<0||this.y>canvas.height)this.vy*=-1;}},draw(){ctx.fillStyle=`rgba(255,157,92,${0.3+Math.random()*0.2})`;ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fill();}});
+function animateParticles(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{p.update();p.draw();});requestAnimationFrame(animateParticles);}animateParticles();
+function toggleCard(el){const c=el.querySelector('.card-content'),t=el.querySelector('.toggle-text');if(c.classList.contains('expanded')){c.classList.remove('expanded');t.textContent='EXPAND +';}else{document.querySelectorAll('.card-content.expanded').forEach(e=>{if(e!==c){e.classList.remove('expanded');e.closest('.domain-card').querySelector('.toggle-text').textContent='EXPAND +';}});c.classList.add('expanded');t.textContent='COLLAPSE ×';}}
+document.addEventListener("DOMContentLoaded",()=>{const o=new IntersectionObserver(e=>{e.forEach(t=>{if(t.isIntersecting){t.target.classList.add('is-visible');o.unobserve(t.target);}});},{threshold:0.1,rootMargin:"0px 0px -50px 0px"});document.querySelectorAll('.scroll-animate').forEach(el=>o.observe(el));setTimeout(()=>{document.querySelectorAll('.scroll-animate').forEach(el=>{if(el.getBoundingClientRect().top<window.innerHeight)el.classList.add('is-visible');});},100);});
+</script>
+</body></html>

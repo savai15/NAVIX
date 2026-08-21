@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NAVIX // Vessels & Berth</title>
+<link rel="stylesheet" href="theme.css"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{margin:0;background:#0a0a0a;overflow:hidden;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 20px rgba(255,143,41,0.1)}50%{box-shadow:0 0 30px rgba(255,143,41,0.2)}}
+.anim-header{animation:fadeIn 0.5s ease-out both}
+.anim-kpi{animation:slideUp 0.5s ease-out 0.1s both}
+.anim-schematic{animation:slideUp 0.5s ease-out 0.2s both}
+.anim-table{animation:slideUp 0.5s ease-out 0.3s both}
+#cursor-glow{position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,143,41,0.07) 0%,transparent 70%);pointer-events:none;z-index:0;transform:translate(-50%,-50%);transition:left 0.15s ease-out,top 0.15s ease-out;}
+.glass-panel-dash{background:rgba(19,19,21,0.7);backdrop-filter:blur(20px);border:1px solid rgba(255,143,41,0.12);}
+.sidebar-fixed{width:240px;background:rgba(19,19,21,0.85);backdrop-filter:blur(24px);border-right:1px solid rgba(255,143,41,0.2);display:flex;flex-direction:column;height:100vh;position:fixed;left:0;top:0;z-index:40;}
+.sidebar-fixed a{display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;}
+.sidebar-fixed a:hover{background:rgba(42,42,44,0.5);color:#e5e1e4;}
+.sidebar-fixed a.active{background:rgba(255,143,41,0.1);color:#ff8f29;border-left-color:#ff8f29;}
+.sidebar-fixed a .material-symbols-outlined{margin-right:10px;font-size:18px;}
+.kpi-card{position:relative;overflow:hidden;background:rgba(19,19,21,0.65);backdrop-filter:blur(24px);border:1px solid rgba(255,143,41,0.15);padding:16px;transition:border-color 0.3s,box-shadow 0.3s;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,143,41,0.5),transparent);animation:borderPulse 3s ease-in-out infinite;}
+.kpi-card::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(transparent,rgba(255,143,41,0.03),transparent);animation:raySweep 4s linear infinite;pointer-events:none;}
+.kpi-card:hover{border-color:rgba(255,143,41,0.4);box-shadow:0 0 25px rgba(255,143,41,0.12);transform:translateY(-2px);}
+.kpi-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#8b919d;margin-bottom:4px;}
+.kpi-value{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:500;line-height:1.0;letter-spacing:-0.04em;}
+.progress-bar{width:100%;background:rgba(42,42,44,0.5);height:6px;border-radius:3px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:3px;transition:width 0.6s ease;position:relative;}
+.progress-bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);background-size:200% 100%;animation:shimmer 2s linear infinite;}
+.data-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12px;}
+.data-table th{text-align:left;padding:10px 14px;font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#8b919d;border-bottom:1px solid rgba(255,143,41,0.15);background:rgba(32,31,33,0.3);}
+.data-table td{padding:10px 14px;border-bottom:1px solid rgba(255,143,41,0.08);color:#c1c7d3;position:relative;transition:color 0.2s;}
+.data-table tr{transition:background 0.2s;}
+.data-table tr:hover{background:rgba(255,143,41,0.04);}
+.data-table tr:hover td{color:#e5e1e4;}
+.row-glow{position:absolute;inset:0;background:radial-gradient(ellipse at var(--row-x,50%) 50%,rgba(255,143,41,0.06),transparent 70%);opacity:0;transition:opacity 0.3s;pointer-events:none;}
+.data-table tr:hover .row-glow{opacity:1;}
+.btn-primary{background:#ff8f29;color:#0a0a0a;padding:8px 16px;border:none;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;border-radius:3px;}
+.btn-primary:hover{background:rgba(255,143,41,0.9);box-shadow:0 0 15px rgba(255,143,41,0.3);}
+.status-badge{display:inline-block;padding:2px 8px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;border:1px solid;border-radius:2px;}
+.status-critical{color:#f43f5e;border-color:rgba(244,63,94,0.5);}
+.status-high{color:#ff8f29;border-color:rgba(255,143,41,0.5);}
+.status-medium{color:#ef8833;border-color:rgba(239,136,51,0.5);}
+.status-low{color:#10b981;border-color:rgba(16,185,129,0.5);}
+</style>
+</head>
+<body>
+
+<div id="cursor-glow"></div>
+
+<!-- Sidebar -->
+<nav class="sidebar-fixed">
+  <div style="height:72px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
+    <div style="width:32px;height:32px;background:rgba(255,143,41,0.15);border:1px solid rgba(255,143,41,0.4);border-radius:4px;display:flex;align-items:center;justify-content:center;margin-right:10px;color:#ff8f29;"><span class="material-symbols-outlined" style="font-size:18px;">local_fire_department</span></div>
+    <div><div style="font-family:'Playfair Display',serif;font-size:20px;color:#e5e1e4;letter-spacing:1px;">NAVIX</div><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;">OPS // CONTROL TOWER</div></div>
+  </div>
+  <div style="padding:16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
+    <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">WORKSPACE</div>
+    <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#e5e1e4;margin-bottom:4px;">PORT OPERATIONS</div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:10px;font-family:'JetBrains Mono',monospace;color:#10b981;" class="hud-badge hud-badge-green"><span class="hud-dot"></span>SYSTEM NOMINAL</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:8px 0;">
+    <a href="/dashboard.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">dashboard</span><span style="font-size:11px;letter-spacing:0.12em;">Dashboard</span></a>
+    <a class="active" href="/vessels.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">directions_boat</span><span style="font-size:11px;letter-spacing:0.12em;">Vessels &amp; Berth</span></a>
+    <a href="/cargo.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">package_2</span><span style="font-size:11px;letter-spacing:0.12em;">Cargo &amp; Yard</span></a>
+    <a href="/trucks.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">local_shipping</span><span style="font-size:11px;letter-spacing:0.12em;">Truck &amp; Gate</span></a>
+    <a href="/customs.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">gavel</span><span style="font-size:11px;letter-spacing:0.12em;">Custom &amp; Docs</span></a>
+    <a href="/agents.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">smart_toy</span><span style="font-size:11px;letter-spacing:0.12em;">AI Agents</span></a>
+    <a href="/simulator.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">science</span><span style="font-size:11px;letter-spacing:0.12em;">What-if Scenario</span></a>
+    <a href="/alerts.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">notifications_active</span><span style="font-size:11px;letter-spacing:0.12em;">Alerts</span></a>
+    <a href="/analytics.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">monitoring</span><span style="font-size:11px;letter-spacing:0.12em;">Analytics</span></a>
+  </div>
+  <div style="border-top:1px solid rgba(255,143,41,0.2);padding:8px 0;flex-shrink:0;">
+    <a href="#" style="display:flex;align-items:center;padding:8px 16px;color:#c1c7d3;text-decoration:none;font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;"><span class="material-symbols-outlined" style="margin-right:10px;font-size:16px;">sensors</span>System Status</a>
+  </div>
+</nav>
+
+<!-- Top Bar -->
+<div style="position:fixed;top:0;left:240px;right:0;height:40px;background:rgba(19,19,21,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,143,41,0.2);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-family:'JetBrains Mono',monospace;font-size:12px;z-index:50;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span style="display:flex;align-items:center;gap:6px;color:#10b981;" class="hud-badge hud-badge-green"><span class="hud-dot"></span>LIVE</span>
+    <span style="color:#414751;">//</span>
+    <span style="color:#c1c7d3;">VESSEL SCHEDULING / BERTH ALLOCATION</span>
+  </div>
+  <button onclick="logout()" style="padding:4px 10px;border:1px solid rgba(255,255,255,0.08);border-radius:3px;color:#c1c7d3;background:none;cursor:pointer;font-size:10px;font-family:inherit;">LOGOUT</button>
+</div>
+
+<!-- Main Content -->
+<main style="margin-left:240px;height:100vh;overflow-y:auto;padding:56px 24px 24px 24px;position:relative;">
+  <div style="max-width:1400px;margin:0 auto;">
+
+    <!-- Header -->
+    <div class="anim-header" style="margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid rgba(255,143,41,0.2);">
+      <div style="display:flex;align-items:center;gap:8px;font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;"><span style="width:5px;height:5px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>STREAM ACTIVE // VESSELS</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:42px;color:#e5e1e4;line-height:1;margin-bottom:8px;">Vessel scheduling <span style="color:#8b919d;font-weight:300;font-style:italic;">/ berth allocation</span></h2>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="anim-kpi" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;" id="kpi-row"></div>
+
+    <!-- Port Schematic -->
+    <div class="anim-schematic glass-panel-dash" style="border-radius:6px;padding:16px;margin-bottom:24px;border-top:2px solid #ff8f29;overflow-x:auto;">
+      <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Port Schematic // Live</div>
+      <svg id="port-svg" viewBox="0 0 900 300" style="width:100%;min-width:700px;background:#060a14;border-radius:8px;border:1px solid #1e2a3a"></svg>
+    </div>
+
+    <!-- Berths -->
+    <div class="anim-schematic glass-panel-dash" style="border-radius:6px;padding:16px;margin-bottom:24px;border-top:2px solid #ff8f29;">
+      <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Berth Status</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;" id="berths-grid"></div>
+    </div>
+
+    <!-- Vessels Table -->
+    <div class="anim-table glass-panel-dash" style="border-radius:6px;overflow:hidden;border-top:2px solid #ff8f29;">
+      <div style="padding:14px 16px;border-bottom:1px solid rgba(255,143,41,0.15);display:flex;justify-content:space-between;align-items:center;background:rgba(32,31,33,0.3);">
+        <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;">Vessel Schedule</div>
+        <button onclick="runAgent()" class="btn-primary" id="agent-btn">&#x1F916; Run Vessel Agent</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Status</th><th>ETA</th><th>Delay</th><th>Berth</th><th>Priority</th><th>Cargo</th></tr></thead>
+          <tbody id="vessels-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="agent-result" style="margin-top:24px;display:none;"></div>
+  </div>
+</main>
+
+<script src="enhancements.js"></script>
+<script>
+const token=localStorage.getItem('navix_token');
+if(!token)window.location.href='/login.html';
+const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
+function logout(){localStorage.removeItem('navix_token');localStorage.removeItem('navix_user');window.location.href='/';}
+function fmtETA(iso){if(!iso)return'—';const d=Math.round((new Date(iso)-Date.now())/60000);return d>0?`+${d}m`:`${d}m`;}
+function sevBadge(s){const c=s==='CRITICAL'?'status-critical':s==='HIGH'?'status-high':s==='MEDIUM'?'status-medium':'status-low';return`<span class="status-badge ${c}">${s}</span>`;}
+
+// Cursor glow
+const glow=document.getElementById('cursor-glow');
+document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+
+let vessels=[],berths=[];
+async function load(){
+  const[vr,br]=await Promise.all([fetch('/api/vessels',{headers:H}),fetch('/api/berths',{headers:H})]);
+  vessels=await vr.json();berths=await br.json();
+  const delayed=vessels.filter(v=>v.delay_minutes>0).length;
+  const inbound=vessels.filter(v=>v.status==='INBOUND').length;
+  const berthed=vessels.filter(v=>v.status==='BERTHED').length;
+  document.getElementById('kpi-row').innerHTML=[
+    {l:'Total Vessels',v:vessels.length,c:'#60a5fa'},{l:'Inbound',v:inbound,c:'#a78bfa'},{l:'Berthed',v:berthed,c:'#4ade80'},{l:'Delayed',v:delayed,c:delayed>0?'#f87171':'#4ade80'}
+  ].map(k=>`<div class="kpi-card"><div class="kpi-label">${k.l}</div><div class="kpi-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+
+  // SVG
+  let svg=`<rect width="900" height="180" fill="#0c1929"/><text x="20" y="20" font-size="10" fill="#1e3a5f" font-weight="600">OCEAN</text>`;
+  svg+=`<rect x="50" y="150" width="800" height="6" fill="#334155" rx="3"/><text x="400" y="145" text-anchor="middle" font-size="9" fill="#475569">QUAY WALL</text>`;
+  berths.forEach((b,i)=>{const x=80+i*210;const c=b.status==='AVAILABLE'?'#4ade80':'#fb923c';
+    svg+=`<rect x="${x}" y="90" width="180" height="55" rx="6" fill="${c}10" stroke="${c}" stroke-width="1.5"/>`;
+    svg+=`<text x="${x+90}" y="112" text-anchor="middle" font-size="12" fill="${c}" font-weight="700">${b.name}</text>`;
+    svg+=`<text x="${x+90}" y="130" text-anchor="middle" font-size="9" fill="#64748b">${b.berth_id} · ${b.status}</text>`;
+    if(b.current_vessel)svg+=`<text x="${x+90}" y="80" text-anchor="middle" font-size="9" fill="#60a5fa">&#x1F6A2; ${b.current_vessel}</text>`;
+  });
+  svg+=`<text x="400" y="200" text-anchor="middle" font-size="9" fill="#475569">CARGO YARD</text>`;
+  ['A','B','C'].forEach((z,i)=>{svg+=`<rect x="${150+i*220}" y="210" width="180" height="30" rx="4" fill="#fb923c10" stroke="#fb923c30"/><text x="${240+i*220}" y="230" text-anchor="middle" font-size="10" fill="#fb923c">Zone ${z}</text>`;});
+  vessels.filter(v=>v.status==='INBOUND').forEach((v,i)=>{svg+=`<circle cx="${120+i*80}" cy="${40+(i%2)*20}" r="12" fill="#a78bfa20" stroke="#a78bfa"/><text x="${120+i*80}" y="${44+(i%2)*20}" text-anchor="middle" font-size="8" fill="#a78bfa">${v.vessel_id}</text>`;});
+  document.getElementById('port-svg').innerHTML=svg;
+
+  // Berths
+  document.getElementById('berths-grid').innerHTML=berths.map(b=>{const occ=Math.round(b.occupancy*100);return`<div class="kpi-card" style="border-top:3px solid ${b.status==='AVAILABLE'?'#4ade80':'#fb923c'}"><div style="font-size:14px;font-weight:600;color:#e5e1e4;margin-bottom:4px;">${b.name}</div><div style="font-size:11px;color:#8b919d;margin-bottom:12px;">${b.berth_id} · ${b.capacity} · ${b.length}m</div><div style="display:flex;justify-content:space-between;font-size:11px;color:#8b919d;margin-bottom:4px;"><span>Occupancy</span><span style="color:${occ>85?'#f87171':'#94a3b8'}">${occ}%</span></div><div class="progress-bar"><div class="progress-bar-fill" style="width:${occ}%;background:${occ>85?'#f87171':'#4ade80'}"></div></div>${b.current_vessel?`<div style="font-size:11px;color:#ff8f29;margin-top:8px;">&#x25CF; ${b.current_vessel}</div>`:''}</div>`;}).join('');
+
+  // Vessels
+  document.getElementById('vessels-body').innerHTML=vessels.map(v=>`<tr><td style="color:#e5e1e4;">${v.vessel_id}</td><td style="color:#e5e1e4;">${v.name}</td><td>${v.type}</td><td>${sevBadge(v.status)}</td><td style="color:#60a5fa;">${fmtETA(v.eta)}</td><td>${v.delay_minutes>0?`<span style="color:#f87171;font-weight:700;">+${v.delay_minutes}m</span>`:`<span style="color:#4ade80;">On time</span>`}</td><td>${v.berth||'—'}</td><td>${sevBadge(v.priority)}</td><td>${v.cargo_volume} ${v.type==='TANKER'?'KL':'TEU'}</td></tr>`).join('');
+}
+async function runAgent(){
+  document.getElementById('agent-btn').textContent='⟳ Analyzing...';document.getElementById('agent-btn').disabled=true;
+  try{const r=await fetch('/api/agent/vessel',{method:'POST',headers:H,body:JSON.stringify({})});const d=await r.json();
+    document.getElementById('agent-result').style.display='block';
+    document.getElementById('agent-result').innerHTML=`<div class="glass-panel-dash" style="border-radius:6px;padding:24px;border-top:2px solid #ff8f29;"><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Vessel Agent Analysis</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;"><div><div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">Conflicts</div>${(d.conflicts||[]).map(c=>`<div class="kpi-card" style="margin-bottom:8px;border-left:3px solid #f87171;"><div style="font-size:12px;color:#f43f5e;">${c.type}</div><div style="font-size:11px;color:#8b919d;">${c.vessel_a} ↔ ${c.vessel_b} at ${c.berth}</div></div>`).join('')||'<div style="color:#4ade80;">&#x2713; No conflicts</div>'}</div><div><div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">Risk Ranking</div>${(d.vessel_risks||[]).slice(0,5).map((v,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,143,41,0.1);font-size:12px;"><span style="color:#c1c7d3;">${i+1}. ${v.vessel_id}</span><span style="color:#60a5fa;">score: ${v.risk_score}</span>${sevBadge(v.delay_risk)}</div>`).join('')}</div></div></div>`;
+  }catch(e){console.error(e);}
+  document.getElementById('agent-btn').textContent='\uD83E\uDD16 Run Vessel Agent';document.getElementById('agent-btn').disabled=false;
+}
+load();
+</script>
+</body></html>

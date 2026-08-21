@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NAVIX // Truck & Gate</title>
+<link rel="stylesheet" href="theme.css"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{margin:0;background:#0a0a0a;overflow:hidden;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 20px rgba(255,143,41,0.1)}50%{box-shadow:0 0 30px rgba(255,143,41,0.2)}}
+.anim-header{animation:fadeIn 0.5s ease-out both}
+.anim-kpi{animation:slideUp 0.5s ease-out 0.1s both}
+.anim-gates{animation:slideUp 0.5s ease-out 0.2s both}
+.anim-table{animation:slideUp 0.5s ease-out 0.3s both}
+#cursor-glow{position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,143,41,0.07) 0%,transparent 70%);pointer-events:none;z-index:0;transform:translate(-50%,-50%);transition:left 0.15s ease-out,top 0.15s ease-out;}
+.glass-panel-dash{background:rgba(19,19,21,0.7);backdrop-filter:blur(20px);border:1px solid rgba(255,143,41,0.12);}
+.sidebar-fixed{width:240px;background:rgba(19,19,21,0.85);backdrop-filter:blur(24px);border-right:1px solid rgba(255,143,41,0.2);display:flex;flex-direction:column;height:100vh;position:fixed;left:0;top:0;z-index:40;}
+.sidebar-fixed a{display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;}
+.sidebar-fixed a:hover{background:rgba(42,42,44,0.5);color:#e5e1e4;}
+.sidebar-fixed a.active{background:rgba(255,143,41,0.1);color:#ff8f29;border-left-color:#ff8f29;}
+.sidebar-fixed a .material-symbols-outlined{margin-right:10px;font-size:18px;}
+.kpi-card{position:relative;overflow:hidden;background:rgba(19,19,21,0.65);backdrop-filter:blur(24px);border:1px solid rgba(255,143,41,0.15);padding:16px;transition:border-color 0.3s,box-shadow 0.3s;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,143,41,0.5),transparent);animation:borderPulse 3s ease-in-out infinite;}
+.kpi-card::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(transparent,rgba(255,143,41,0.03),transparent);animation:raySweep 4s linear infinite;pointer-events:none;}
+.kpi-card:hover{border-color:rgba(255,143,41,0.4);box-shadow:0 0 25px rgba(255,143,41,0.12);transform:translateY(-2px);}
+.kpi-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#8b919d;margin-bottom:4px;}
+.kpi-value{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:500;line-height:1.0;letter-spacing:-0.04em;}
+.progress-bar{width:100%;background:rgba(42,42,44,0.5);height:6px;border-radius:3px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:3px;transition:width 0.6s ease;position:relative;}
+.progress-bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);background-size:200% 100%;animation:shimmer 2s linear infinite;}
+.data-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12px;}
+.data-table th{text-align:left;padding:10px 14px;font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#8b919d;border-bottom:1px solid rgba(255,143,41,0.15);background:rgba(32,31,33,0.3);}
+.data-table td{padding:10px 14px;border-bottom:1px solid rgba(255,143,41,0.08);color:#c1c7d3;position:relative;transition:color 0.2s;}
+.data-table tr{transition:background 0.2s;}
+.data-table tr:hover{background:rgba(255,143,41,0.04);}
+.btn-primary{background:#ff8f29;color:#0a0a0a;padding:8px 16px;border:none;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;border-radius:3px;}
+.btn-primary:hover{background:rgba(255,143,41,0.9);box-shadow:0 0 15px rgba(255,143,41,0.3);}
+.status-badge{display:inline-block;padding:2px 8px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;border:1px solid;border-radius:2px;}
+.status-critical{color:#f43f5e;border-color:rgba(244,63,94,0.5);}
+.status-high{color:#ff8f29;border-color:rgba(255,143,41,0.5);}
+.status-medium{color:#ef8833;border-color:rgba(239,136,51,0.5);}
+.status-low{color:#10b981;border-color:rgba(16,185,129,0.5);}
+</style>
+</head>
+<body>
+
+<div id="cursor-glow"></div>
+
+<!-- Sidebar -->
+<nav class="sidebar-fixed">
+  <div style="height:72px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
+    <div style="width:32px;height:32px;background:rgba(255,143,41,0.15);border:1px solid rgba(255,143,41,0.4);border-radius:4px;display:flex;align-items:center;justify-content:center;margin-right:10px;color:#ff8f29;"><span class="material-symbols-outlined" style="font-size:18px;">local_fire_department</span></div>
+    <div><div style="font-family:'Playfair Display',serif;font-size:20px;color:#e5e1e4;letter-spacing:1px;">NAVIX</div><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;">OPS // CONTROL TOWER</div></div>
+  </div>
+  <div style="padding:16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
+    <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">WORKSPACE</div>
+    <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#e5e1e4;margin-bottom:4px;">PORT OPERATIONS</div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:10px;font-family:'JetBrains Mono',monospace;"><span class="hud-badge hud-badge-green"><span class="hud-dot"></span>SYSTEM NOMINAL</span></div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:8px 0;">
+    <a href="/dashboard.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">dashboard</span><span style="font-size:11px;letter-spacing:0.12em;">Dashboard</span></a>
+    <a href="/vessels.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">directions_boat</span><span style="font-size:11px;letter-spacing:0.12em;">Vessels &amp; Berth</span></a>
+    <a href="/cargo.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">package_2</span><span style="font-size:11px;letter-spacing:0.12em;">Cargo &amp; Yard</span></a>
+    <a class="active" href="/trucks.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">local_shipping</span><span style="font-size:11px;letter-spacing:0.12em;">Truck &amp; Gate</span></a>
+    <a href="/customs.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">gavel</span><span style="font-size:11px;letter-spacing:0.12em;">Custom &amp; Docs</span></a>
+    <a href="/agents.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">smart_toy</span><span style="font-size:11px;letter-spacing:0.12em;">AI Agents</span></a>
+    <a href="/simulator.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">science</span><span style="font-size:11px;letter-spacing:0.12em;">What-if Scenario</span></a>
+    <a href="/alerts.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">notifications_active</span><span style="font-size:11px;letter-spacing:0.12em;">Alerts</span></a>
+    <a href="/analytics.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">monitoring</span><span style="font-size:11px;letter-spacing:0.12em;">Analytics</span></a>
+  </div>
+  <div style="border-top:1px solid rgba(255,143,41,0.2);padding:8px 0;flex-shrink:0;">
+    <a href="#" style="display:flex;align-items:center;padding:8px 16px;color:#c1c7d3;text-decoration:none;font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;"><span class="material-symbols-outlined" style="margin-right:10px;font-size:16px;">sensors</span>System Status</a>
+  </div>
+</nav>
+
+<!-- Top Bar -->
+<div style="position:fixed;top:0;left:240px;right:0;height:40px;background:rgba(19,19,21,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,143,41,0.2);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-family:'JetBrains Mono',monospace;font-size:12px;z-index:50;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="hud-badge hud-badge-green"><span class="hud-dot"></span>LIVE</span>
+    <span style="color:#414751;">//</span>
+    <span style="color:#c1c7d3;">TRUCK SCHEDULING / GATE OPERATIONS</span>
+  </div>
+  <button onclick="logout()" style="padding:4px 10px;border:1px solid rgba(255,255,255,0.08);border-radius:3px;color:#c1c7d3;background:none;cursor:pointer;font-size:10px;font-family:inherit;">LOGOUT</button>
+</div>
+
+<!-- Main Content -->
+<main style="margin-left:240px;height:100vh;overflow-y:auto;padding:56px 24px 24px 24px;position:relative;">
+  <div style="max-width:1400px;margin:0 auto;">
+
+    <!-- Header -->
+    <div class="anim-header" style="margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid rgba(255,143,41,0.2);">
+      <div style="display:flex;align-items:center;gap:8px;font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;"><span style="width:5px;height:5px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>STREAM ACTIVE // TRUCKS</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:42px;color:#e5e1e4;line-height:1;margin-bottom:8px;">Truck scheduling <span style="color:#8b919d;font-weight:300;font-style:italic;">/ gate operations</span></h2>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="anim-kpi" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;" id="kpi-row"></div>
+
+    <!-- Gate Status -->
+    <div class="anim-gates glass-panel-dash" style="border-radius:6px;padding:16px;margin-bottom:24px;border-top:2px solid #ff8f29;">
+      <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Gate Status</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" id="gates-grid"></div>
+    </div>
+
+    <!-- Truck Table -->
+    <div class="anim-table glass-panel-dash" style="border-radius:6px;overflow:hidden;border-top:2px solid #ff8f29;">
+      <div style="padding:14px 16px;border-bottom:1px solid rgba(255,143,41,0.15);display:flex;justify-content:space-between;align-items:center;background:rgba(32,31,33,0.3);">
+        <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;">Truck Appointments</div>
+        <button onclick="runAgent()" class="btn-primary" id="agent-btn">&#x1F916; Run Truck Agent</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Plate</th><th>Driver</th><th>Cargo</th><th>Gate</th><th>Appointment</th><th>Status</th><th>Wait</th></tr></thead>
+          <tbody id="trucks-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="agent-result" style="margin-top:24px;display:none;"></div>
+  </div>
+</main>
+
+<script src="enhancements.js"></script>
+<script>
+const token=localStorage.getItem('navix_token');
+if(!token)window.location.href='/login.html';
+const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
+function logout(){localStorage.removeItem('navix_token');localStorage.removeItem('navix_user');window.location.href='/';}
+function sevBadge(s){const c=s==='CRITICAL'?'status-critical':s==='HIGH'?'status-high':s==='MEDIUM'?'status-medium':'status-low';return`<span class="status-badge ${c}">${s}</span>`;}
+function fmtTime(iso){try{return new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch{return'—';}}
+
+// Cursor glow
+const glow=document.getElementById('cursor-glow');
+document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+
+let trucks=[],gates=[];
+async function load(){
+  const[tr,gr]=await Promise.all([fetch('/api/trucks',{headers:H}),fetch('/api/gates',{headers:H})]);
+  trucks=await tr.json();gates=await gr.json();
+  const atGate=trucks.filter(t=>t.status==='AT_GATE').length;
+  const sched=trucks.filter(t=>t.status==='SCHEDULED').length;
+  const totalWait=trucks.reduce((s,t)=>s+(t.waiting_time||0),0);
+  document.getElementById('kpi-row').innerHTML=[
+    {l:'Total Trucks',v:trucks.length,c:'#60a5fa'},{l:'At Gate',v:atGate,c:'#fb923c'},{l:'Scheduled',v:sched,c:'#a78bfa'},{l:'Total Wait',v:totalWait+' min',c:totalWait>60?'#f87171':'#4ade80'}
+  ].map(k=>`<div class="kpi-card"><div class="kpi-label">${k.l}</div><div class="kpi-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+  document.getElementById('gates-grid').innerHTML=gates.map(g=>{const uc=g.utilization_pct>85?'#f87171':g.utilization_pct>70?'#facc15':'#4ade80';
+    return`<div class="kpi-card" style="border-top:3px solid ${uc}"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><div style="font-size:14px;font-weight:600;color:#e5e1e4;">${g.name}</div>${sevBadge(g.status)}</div><div style="display:flex;justify-content:space-between;font-size:11px;color:#8b919d;margin-bottom:4px;"><span>Utilization</span><span style="color:${uc}">${g.utilization_pct}%</span></div><div class="progress-bar" style="margin-bottom:12px;"><div class="progress-bar-fill" style="width:${g.utilization_pct}%;background:${uc}"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;color:#8b919d;"><div>Queue: <span style="color:#e5e1e4;font-weight:600;">${g.current_queue}</span></div><div>Cap: <span style="color:#e5e1e4;font-weight:600;">${g.capacity_per_hour}/hr</span></div></div></div>`;}).join('');
+  document.getElementById('trucks-body').innerHTML=trucks.map(t=>`<tr><td style="color:#e5e1e4;">${t.truck_id}</td><td>${t.plate}</td><td>${t.driver}</td><td>${t.cargo_id}</td><td>${t.gate}</td><td style="color:#60a5fa;">${fmtTime(t.appointment)}</td><td>${sevBadge(t.status)}</td><td>${t.waiting_time>0?`<span style="color:#f87171;font-weight:700;">${t.waiting_time} min</span>`:`<span style="color:#4ade80;">—</span>`}</td></tr>`).join('');
+}
+async function runAgent(){
+  document.getElementById('agent-btn').textContent='⟳ Analyzing...';document.getElementById('agent-btn').disabled=true;
+  try{const r=await fetch('/api/agent/truck',{method:'POST',headers:H,body:JSON.stringify({})});const d=await r.json();
+    document.getElementById('agent-result').style.display='block';
+    const recs=d.reschedule_recommendations||[];
+    document.getElementById('agent-result').innerHTML=`<div class="glass-panel-dash" style="border-radius:6px;padding:24px;border-top:2px solid #ff8f29;"><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">AI Rescheduling Recommendations</div>${recs.map(r=>`<div class="kpi-card" style="margin-bottom:8px;border-left:3px solid #facc15;"><div style="display:flex;justify-content:space-between;"><span style="font-size:13px;font-weight:600;color:#e5e1e4;">${r.truck_id}</span><span style="font-size:11px;color:#8b919d;">Cargo: ${r.cargo_id}</span></div><div style="font-size:12px;color:#c1c7d3;margin-top:4px;">Current: <span style="color:#60a5fa;">${fmtTime(r.current_appointment)}</span> → Recommended: <span style="color:#4ade80;font-weight:700;">${fmtTime(r.recommended_appointment)}</span> (+${r.delay_hours}h)</div><div style="font-size:11px;color:#8b919d;margin-top:4px;">Reason: ${r.reason}</div></div>`).join('')||'<div style="color:#4ade80;">&#x2713; No rescheduling needed</div>'}</div>`;
+  }catch(e){}
+  document.getElementById('agent-btn').textContent='\uD83E\uDD16 Run Truck Agent';document.getElementById('agent-btn').disabled=false;
+}
+load();
+</script>
+</body></html>
