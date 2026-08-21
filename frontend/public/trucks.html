@@ -125,6 +125,7 @@ body{margin:0;background:#0a0a0a;overflow:hidden;}
   </div>
 </main>
 
+<script src="particles.js"></script>
 <script src="enhancements.js"></script>
 <script>
 const token=localStorage.getItem('navix_token');
@@ -140,6 +141,8 @@ document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.st
 
 let trucks=[],gates=[];
 async function load(){
+  document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#8b919d;font-size:11px;">Loading...</div>';
+  try{
   const[tr,gr]=await Promise.all([fetch('/api/trucks',{headers:H}),fetch('/api/gates',{headers:H})]);
   trucks=await tr.json();gates=await gr.json();
   const atGate=trucks.filter(t=>t.status==='AT_GATE').length;
@@ -151,6 +154,7 @@ async function load(){
   document.getElementById('gates-grid').innerHTML=gates.map(g=>{const uc=g.utilization_pct>85?'#f87171':g.utilization_pct>70?'#facc15':'#4ade80';
     return`<div class="kpi-card" style="border-top:3px solid ${uc}"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><div style="font-size:14px;font-weight:600;color:#e5e1e4;">${g.name}</div>${sevBadge(g.status)}</div><div style="display:flex;justify-content:space-between;font-size:11px;color:#8b919d;margin-bottom:4px;"><span>Utilization</span><span style="color:${uc}">${g.utilization_pct}%</span></div><div class="progress-bar" style="margin-bottom:12px;"><div class="progress-bar-fill" style="width:${g.utilization_pct}%;background:${uc}"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;color:#8b919d;"><div>Queue: <span style="color:#e5e1e4;font-weight:600;">${g.current_queue}</span></div><div>Cap: <span style="color:#e5e1e4;font-weight:600;">${g.capacity_per_hour}/hr</span></div></div></div>`;}).join('');
   document.getElementById('trucks-body').innerHTML=trucks.map(t=>`<tr><td style="color:#e5e1e4;">${t.truck_id}</td><td>${t.plate}</td><td>${t.driver}</td><td>${t.cargo_id}</td><td>${t.gate}</td><td style="color:#60a5fa;">${fmtTime(t.appointment)}</td><td>${sevBadge(t.status)}</td><td>${t.waiting_time>0?`<span style="color:#f87171;font-weight:700;">${t.waiting_time} min</span>`:`<span style="color:#4ade80;">—</span>`}</td></tr>`).join('');
+  }catch(e){document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#f43f5e;font-size:11px;">Failed to load data</div>';}
 }
 async function runAgent(){
   document.getElementById('agent-btn').textContent='⟳ Analyzing...';document.getElementById('agent-btn').disabled=true;

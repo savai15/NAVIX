@@ -179,6 +179,7 @@ body{margin:0;background:#0a0a0a;overflow:hidden;}
   </div>
 </main>
 
+<script src="particles.js"></script>
 <script src="enhancements.js"></script>
 <script>
 const API='/api';
@@ -223,13 +224,22 @@ function renderAlerts(){
 
 async function loadKPIs(){
   try{const r=await fetch(API+'/kpis',{headers});const d=await r.json();
-    document.getElementById('kpi-active').textContent=allAlerts.filter(a=>!a.acknowledged).length||14;
-    document.getElementById('kpi-critical').textContent=allAlerts.filter(a=>a.severity==='CRITICAL').length||2;
-    document.getElementById('kpi-high').textContent=allAlerts.filter(a=>a.severity==='HIGH').length||5;
+    const critCount=allAlerts.filter(a=>a.severity==='CRITICAL').length;
+    const highCount=allAlerts.filter(a=>a.severity==='HIGH').length;
+    const activeCount=allAlerts.filter(a=>!a.acknowledged).length;
+    animateNum('kpi-active',activeCount);
+    animateNum('kpi-critical',critCount);
+    animateNum('kpi-high',highCount);
     const cs=d.congestion_score||{};
-    const bu=cs.factors?.berth_utilization?.value||'72%';document.getElementById('berth-util').textContent=bu;document.getElementById('berth-bar').style.width=bu;
-    const gc=cs.factors?.gate_congestion?.value||'91%';document.getElementById('gate-cong').textContent=gc;document.getElementById('gate-bar').style.width=gc;
+    const bu=cs.factors?.berth_utilization?.value||'0%';document.getElementById('berth-util').textContent=bu;document.getElementById('berth-bar').style.width=bu;
+    const gc=cs.factors?.gate_congestion?.value||'0%';document.getElementById('gate-cong').textContent=gc;document.getElementById('gate-bar').style.width=gc;
   }catch(e){}
+}
+function animateNum(id,target){
+  const el=document.getElementById(id);if(!el)return;
+  const cur=parseInt(el.textContent)||0;if(cur===target)return;
+  const diff=target-cur;const steps=20;let step=0;
+  const iv=setInterval(()=>{step++;el.textContent=Math.round(cur+diff*(step/steps));if(step>=steps){el.textContent=target;clearInterval(iv);}},30);
 }
 
 function renderMd(t){

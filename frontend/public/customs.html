@@ -90,6 +90,7 @@ body{margin:0;background:#0a0a0a;overflow:hidden;}
     <div id="agent-result" style="margin-top:24px;display:none;"></div>
   </div>
 </main>
+<script src="particles.js"></script>
 <script src="enhancements.js"></script>
 <script>
 const token=localStorage.getItem('navix_token');
@@ -102,6 +103,8 @@ const glow=document.getElementById('cursor-glow');
 document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
 let cargo=[];
 async function load(){
+  document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#8b919d;font-size:11px;">Loading...</div>';
+  try{
   const r=await fetch('/api/cargo',{headers:H});cargo=await r.json();
   const cleared=cargo.filter(c=>c.customs_status==='CLEARED').length;
   const hold=cargo.filter(c=>c.customs_status==='HOLD').length;
@@ -115,6 +118,7 @@ async function load(){
     return'<div class="kpi-card" style="border-left:3px solid '+CustomsColor(c.customs_status)+'"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:13px;font-weight:600;color:#e5e1e4;">'+c.cargo_id+'</span><span style="font-size:11px;color:#8b919d;">'+c.name+'</span></div><div style="margin-bottom:8px;"><div style="display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:4px;">'+docIcon(hasBOL)+' <span style="color:#c1c7d3;">Bill of Lading</span></div><div style="display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:4px;">'+docIcon(hasPL)+' <span style="color:#c1c7d3;">Packing List</span></div><div style="display:flex;align-items:center;gap:8px;font-size:11px;">'+docIcon(hasCD)+' <span style="color:#c1c7d3;">Customs Declaration</span></div></div><div class="progress-bar"><div class="progress-bar-fill" style="width:'+complete+'%;background:'+(complete===100?'#4ade80':'#f87171')+'"></div></div></div>';}).join('');
   const blockers=cargo.filter(c=>c.customs_status==='HOLD'||c.readiness==='BLOCKED');
   document.getElementById('blockers-list').innerHTML=blockers.length?blockers.map(c=>'<div class="kpi-card" style="margin-bottom:8px;border-left:3px solid #f87171;"><div style="font-size:13px;font-weight:600;color:#f43f5e;">'+c.cargo_id+' — '+c.name+'</div><div style="font-size:11px;color:#c1c7d3;margin-top:4px;">Status: '+c.customs_status+' · Readiness: '+c.readiness+'</div><div style="font-size:11px;color:#8b919d;margin-top:4px;">Missing: '+(c.customs_status==='HOLD'?'Customs Declaration':'Packing List')+'</div></div>').join(''):'<div style="text-align:center;padding:32px;color:#4ade80;">No blockers</div>';
+  }catch(e){document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#f43f5e;font-size:11px;">Failed to load data</div>';}
 }
 async function runAgent(){
   document.getElementById('agent-btn').textContent='Analyzing...';document.getElementById('agent-btn').disabled=true;

@@ -126,6 +126,7 @@ body{margin:0;background:#0a0a0a;overflow:hidden;}
   </div>
 </main>
 
+<script src="particles.js"></script>
 <script src="enhancements.js"></script>
 <script>
 const token=localStorage.getItem('navix_token');
@@ -142,6 +143,8 @@ document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.st
 
 let cargo=[];
 async function load(){
+  document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#8b919d;font-size:11px;">Loading...</div>';
+  try{
   const r=await fetch('/api/cargo',{headers:H});cargo=await r.json();
   const ready=cargo.filter(c=>c.readiness==='READY').length;
   const partial=cargo.filter(c=>c.readiness==='PARTIAL').length;
@@ -152,14 +155,16 @@ async function load(){
   const zones=[{name:'Zone A',util:78},{name:'Zone B',util:65},{name:'Zone C',util:92}];
   document.getElementById('zones-grid').innerHTML=zones.map(z=>`<div class="kpi-card" style="border-top:3px solid ${z.util>85?'#f87171':'#fb923c'}"><div style="font-size:14px;font-weight:600;color:#e5e1e4;margin-bottom:4px;">${z.name}</div><div style="display:flex;justify-content:space-between;font-size:11px;color:#8b919d;margin-bottom:4px;"><span>Utilization</span><span style="color:${z.util>85?'#f87171':'#4ade80'}">${z.util}%</span></div><div class="progress-bar"><div class="progress-bar-fill" style="width:${z.util}%;background:${z.util>85?'#f87171':'#4ade80'}"></div></div></div>`).join('');
   document.getElementById('cargo-body').innerHTML=cargo.map(c=>`<tr><td style="color:#e5e1e4;">${c.cargo_id}</td><td style="color:#e5e1e4;">${c.name}</td><td>${c.vessel_id||'—'}</td><td>${c.type}</td><td>${sevBadge(c.status)}</td><td><span style="color:${readyColor(c.readiness)};font-weight:600;">${c.readiness}</span></td><td><span style="color:${customsColor(c.customs_status)};font-weight:600;">${c.customs_status}</span></td><td>${c.transport_mode}</td><td>${c.destination}</td></tr>`).join('');
+  }catch(e){document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#f43f5e;font-size:11px;">Failed to load data</div>';}
 }
 async function runAgent(){
   document.getElementById('agent-btn').textContent='⟳ Analyzing...';document.getElementById('agent-btn').disabled=true;
   try{const r=await fetch('/api/agent/cargo',{method:'POST',headers:H,body:JSON.stringify({})});const d=await r.json();
     document.getElementById('agent-result').style.display='block';
-    document.getElementById('agent-result').innerHTML=`<div class="glass-panel-dash" style="border-radius:6px;padding:24px;border-top:2px solid #ff8f29;"><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Cargo Agent Analysis</div><pre style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#c1c7d3;white-space:pre-wrap;">${JSON.stringify(d,null,2)}</pre></div>`;
-  }catch(e){}
-  document.getElementById('agent-btn').textContent='\uD83E\uDD16 Run Cargo Agent';document.getElementById('agent-btn').disabled=false;
+    const affected=d.affected_cargo||[];const seq=d.priority_sequence||[];const blocked=d.blocked_items||[];
+    document.getElementById('agent-result').innerHTML=`<div class="glass-panel-dash chat-msg-animate" style="border-radius:6px;padding:24px;border-top:2px solid #ff8f29;"><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Cargo Agent Analysis</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;"><div><div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">Affected Cargo</div>${affected.map(c=>`<div class="kpi-card" style="margin-bottom:8px;border-left:3px solid ${c.readiness==='BLOCKED'?'#f43f5e':'#facc15'};"><div style="font-size:12px;color:#e5e1e4;font-weight:600;">${c.cargo_id} — ${c.name||''}</div><div style="font-size:11px;color:#8b919d;margin-top:2px;">Readiness: <span style="color:${c.readiness==='BLOCKED'?'#f43f5e':'#facc15'};">${c.readiness}</span> | Customs: <span style="color:${c.customs_status==='CLEARED'?'#4ade80':'#f87171'};">${c.customs_status}</span></div></div>`).join('')||'<div style="color:#4ade80;">No affected cargo</div>'}</div><div><div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">Priority Sequence</div>${seq.map((s,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,143,41,0.1);font-size:12px;"><span style="color:#c1c7d3;">${i+1}. ${s.cargo_id||s}</span><span style="color:#60a5fa;">${s.priority||''}</span></div>`).join('')||'<div style="color:#8b919d;">No sequence data</div>'}${blocked.length?`<div style="margin-top:16px;"><div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#f43f5e;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Blocked</div>${blocked.map(b=>`<div style="font-size:11px;color:#f43f5e;padding:4px 0;">${b.cargo_id||b} — ${b.reason||'documentation'}</div>`).join('')}</div>`:''}</div></div></div>`;
+  }catch(e){document.getElementById('agent-result').style.display='block';document.getElementById('agent-result').innerHTML=`<div style="padding:16px;color:#f43f5e;font-size:12px;">Agent failed: ${e.message}</div>`;}
+  document.getElementById('agent-btn').textContent='🤖 Run Cargo Agent';document.getElementById('agent-btn').disabled=false;
 }
 load();
 </script>

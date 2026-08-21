@@ -90,6 +90,7 @@ body{margin:0;background:#0a0a0a;overflow:hidden;}
     <div class="anim-alerts" style="display:flex;flex-direction:column;gap:12px;" id="alerts-list"></div>
   </div>
 </main>
+<script src="particles.js"></script>
 <script src="enhancements.js"></script>
 <script>
 const token=localStorage.getItem('navix_token');
@@ -109,6 +110,8 @@ function setFilter(f,btn){
   render();
 }
 async function load(){
+  document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#8b919d;font-size:11px;">Loading...</div>';
+  try{
   const r=await fetch('/api/alerts',{headers:H});allAlerts=await r.json();
   const active=allAlerts.filter(a=>!a.acknowledged);
   document.getElementById('kpi-row').innerHTML=[
@@ -118,6 +121,7 @@ async function load(){
     {l:'Acknowledged',v:allAlerts.length-active.length,c:'#4ade80'}
   ].map(k=>'<div class="kpi-card"><div class="kpi-label">'+k.l+'</div><div class="kpi-value" style="color:'+k.c+'">'+k.v+'</div></div>').join('');
   render();
+  }catch(e){document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#f43f5e;font-size:11px;">Failed to load data</div>';}
 }
 function render(){
   const filtered=filter==='ALL'?allAlerts:filter==='ACTIVE'?allAlerts.filter(a=>!a.acknowledged):allAlerts.filter(a=>a.acknowledged);

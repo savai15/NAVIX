@@ -134,6 +134,7 @@ body{margin:0;background:#0a0a0a;overflow:hidden;}
   </div>
 </main>
 
+<script src="particles.js"></script>
 <script src="enhancements.js"></script>
 <script>
 const token=localStorage.getItem('navix_token');
@@ -149,6 +150,8 @@ document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.st
 
 let vessels=[],berths=[];
 async function load(){
+  document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#8b919d;font-size:11px;">Loading...</div>';
+  try{
   const[vr,br]=await Promise.all([fetch('/api/vessels',{headers:H}),fetch('/api/berths',{headers:H})]);
   vessels=await vr.json();berths=await br.json();
   const delayed=vessels.filter(v=>v.delay_minutes>0).length;
@@ -177,6 +180,7 @@ async function load(){
 
   // Vessels
   document.getElementById('vessels-body').innerHTML=vessels.map(v=>`<tr><td style="color:#e5e1e4;">${v.vessel_id}</td><td style="color:#e5e1e4;">${v.name}</td><td>${v.type}</td><td>${sevBadge(v.status)}</td><td style="color:#60a5fa;">${fmtETA(v.eta)}</td><td>${v.delay_minutes>0?`<span style="color:#f87171;font-weight:700;">+${v.delay_minutes}m</span>`:`<span style="color:#4ade80;">On time</span>`}</td><td>${v.berth||'—'}</td><td>${sevBadge(v.priority)}</td><td>${v.cargo_volume} ${v.type==='TANKER'?'KL':'TEU'}</td></tr>`).join('');
+  }catch(e){document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#f43f5e;font-size:11px;">Failed to load data</div>';}
 }
 async function runAgent(){
   document.getElementById('agent-btn').textContent='⟳ Analyzing...';document.getElementById('agent-btn').disabled=true;
