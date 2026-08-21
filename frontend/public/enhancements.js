@@ -34,22 +34,66 @@
     });
   });
 
-  // ── Button click ripple ──
-  document.querySelectorAll('.btn-primary, button[onclick]').forEach(btn => {
+  // ── Button click ripple & sound ──
+  document.querySelectorAll('.btn-primary, button[onclick], .filter-btn').forEach(btn => {
     btn.addEventListener('click', function(e) {
       this.style.transform = 'scale(0.96)';
       setTimeout(() => { this.style.transform = ''; }, 150);
+      if (window.playNavixSound) window.playNavixSound('click');
     });
   });
 
-  // ── Live pulse for status dots ──
+  // ── Synthesized Audio Feedback ──
+  window._navixMuted = localStorage.getItem('navix_muted') === 'true';
+  window.playNavixSound = function(type) {
+    if (window._navixMuted) return;
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.start(); osc.stop(ctx.currentTime + 0.08);
+      } else if (type === 'alert') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(320, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(640, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+        osc.start(); osc.stop(ctx.currentTime + 0.15);
+      }
+    } catch (_) {}
+  };
+
+  // ── Settings Modal Controller ──
+  window.openSettingsModal = function() {
+    const modal = document.getElementById('settings-modal');
+    if (modal) modal.classList.add('active');
+    if (window.playNavixSound) window.playNavixSound('click');
+  };
+
+  window.closeSettingsModal = function() {
+    const modal = document.getElementById('settings-modal');
+    if (modal) modal.classList.remove('active');
+  };
+
+  // Live pulse for status dots
   document.querySelectorAll('.animate-pulse').forEach(dot => {
     dot.style.animation = 'none';
     dot.offsetHeight; // reflow
     dot.style.animation = '';
   });
 
-  // ── Table row hover lift ──
+  // Table row hover lift
   document.querySelectorAll('.data-table tr').forEach(row => {
     row.style.transition = 'background 0.2s, transform 0.15s';
     row.addEventListener('mouseenter', () => { row.style.transform = 'translateX(2px)'; });

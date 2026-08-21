@@ -1,40 +1,18 @@
-﻿<!DOCTYPE html>
-<html class="dark" lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NAVIX // Custom & Docs</title>
-<link rel="stylesheet" href="theme.css"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<link rel="stylesheet" href="theme.css">
 <script src="https://cdn.tailwindcss.com"></script>
-<style>
-body{margin:0;background:#0a0a0a;overflow:hidden;}
-@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-.anim-header{animation:fadeIn 0.5s ease-out both}
-.anim-kpi{animation:slideUp 0.5s ease-out 0.1s both}
-.anim-docs{animation:slideUp 0.5s ease-out 0.2s both}
-.anim-table{animation:slideUp 0.5s ease-out 0.3s both}
-#cursor-glow{position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,143,41,0.07) 0%,transparent 70%);pointer-events:none;z-index:0;transform:translate(-50%,-50%);transition:left 0.15s ease-out,top 0.15s ease-out;}
-.glass-panel-dash{background:rgba(19,19,21,0.7);backdrop-filter:blur(20px);border:1px solid rgba(255,143,41,0.12);}
-.sidebar-fixed{width:240px;background:rgba(19,19,21,0.85);backdrop-filter:blur(24px);border-right:1px solid rgba(255,143,41,0.2);display:flex;flex-direction:column;height:100vh;position:fixed;left:0;top:0;z-index:40;}
-.sidebar-fixed a{display:flex;align-items:center;padding:10px 16px;color:#c1c7d3;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;border-left:2px solid transparent;transition:all 0.15s;}
-.sidebar-fixed a:hover{background:rgba(42,42,44,0.5);color:#e5e1e4;}
-.sidebar-fixed a.active{background:rgba(255,143,41,0.1);color:#ff8f29;border-left-color:#ff8f29;}
-.sidebar-fixed a .material-symbols-outlined{margin-right:10px;font-size:18px;}
-.kpi-card{position:relative;overflow:hidden;background:rgba(19,19,21,0.65);backdrop-filter:blur(24px);border:1px solid rgba(255,143,41,0.15);padding:16px;transition:border-color 0.3s,box-shadow 0.3s;}
-.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,143,41,0.5),transparent);animation:borderPulse 3s ease-in-out infinite;}
-.kpi-card::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(transparent,rgba(255,143,41,0.03),transparent);animation:raySweep 4s linear infinite;pointer-events:none;}
-.kpi-card:hover{border-color:rgba(255,143,41,0.4);box-shadow:0 0 25px rgba(255,143,41,0.12);transform:translateY(-2px);}
-.kpi-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#8b919d;margin-bottom:4px;}
-.kpi-value{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:500;line-height:1.0;letter-spacing:-0.04em;}
-.progress-bar{width:100%;background:rgba(42,42,44,0.5);height:6px;border-radius:3px;overflow:hidden;}
-.progress-bar-fill{height:100%;border-radius:3px;transition:width 0.6s ease;position:relative;}
-.progress-bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);background-size:200% 100%;animation:shimmer 2s linear infinite;}
-.btn-primary{background:#ff8f29;color:#0a0a0a;padding:8px 16px;border:none;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;border-radius:3px;}
-.btn-primary:hover{background:rgba(255,143,41,0.9);box-shadow:0 0 15px rgba(255,143,41,0.3);}
-</style>
+<style>body{margin:0;background:#0a0a0a;overflow:hidden;}</style>
 </head>
 <body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar-fixed').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active')">☰</button>
+<div class="sidebar-overlay" onclick="document.querySelector('.sidebar-fixed').classList.remove('open');this.classList.remove('active')"></div>
 <div id="cursor-glow"></div>
 <nav class="sidebar-fixed">
   <div style="height:72px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
@@ -44,7 +22,7 @@ body{margin:0;background:#0a0a0a;overflow:hidden;}
   <div style="padding:16px;border-bottom:1px solid rgba(255,143,41,0.2);flex-shrink:0;">
     <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">WORKSPACE</div>
     <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#e5e1e4;margin-bottom:4px;">PORT OPERATIONS</div>
-    <div class="hud-badge" style="display:flex;align-items:center;gap:6px;font-size:10px;font-family:'JetBrains Mono',monospace;color:#10b981;"><span style="width:5px;height:5px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>SYSTEM NOMINAL</div>
+    <div class="hud-badge hud-badge-green" style="display:flex;align-items:center;gap:6px;font-size:10px;font-family:'JetBrains Mono',monospace;color:#10b981;"><span class="hud-dot"></span>SYSTEM NOMINAL</div>
   </div>
   <div style="flex:1;overflow-y:auto;padding:8px 0;">
     <a href="/dashboard.html"><span class="material-symbols-outlined" style="margin-right:10px;font-size:18px;">dashboard</span><span style="font-size:11px;letter-spacing:0.12em;">Dashboard</span></a>
@@ -61,21 +39,25 @@ body{margin:0;background:#0a0a0a;overflow:hidden;}
     <a href="#" style="display:flex;align-items:center;padding:8px 16px;color:#c1c7d3;text-decoration:none;font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;"><span class="material-symbols-outlined" style="margin-right:10px;font-size:16px;">sensors</span>System Status</a>
   </div>
 </nav>
-<div style="position:fixed;top:0;left:240px;right:0;height:40px;background:rgba(19,19,21,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,143,41,0.2);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-family:'JetBrains Mono',monospace;font-size:12px;z-index:50;">
+<!-- Top Bar -->
+<div class="app-topbar">
   <div style="display:flex;align-items:center;gap:12px;">
-    <span class="hud-badge" style="display:flex;align-items:center;gap:6px;color:#10b981;"><span style="width:6px;height:6px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>LIVE</span>
+    <span class="hud-badge hud-badge-green" style="display:flex;align-items:center;gap:6px;color:#10b981;"><span class="hud-dot"></span>LIVE</span>
     <span style="color:#414751;">//</span>
     <span style="color:#c1c7d3;">DOCUMENTATION / COMPLIANCE TRACKING</span>
   </div>
-  <button onclick="logout()" style="padding:4px 10px;border:1px solid rgba(255,255,255,0.08);border-radius:3px;color:#c1c7d3;background:none;cursor:pointer;font-size:10px;font-family:inherit;">LOGOUT</button>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <a href="/dashboard.html" style="padding:4px 10px;border:1px solid rgba(255,143,41,0.3);border-radius:3px;color:#ff8f29;background:rgba(255,143,41,0.08);text-decoration:none;font-size:10px;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:12px;">settings</span>SETTINGS</a>
+    <button onclick="logout()" style="padding:4px 10px;border:1px solid rgba(255,255,255,0.08);border-radius:3px;color:#c1c7d3;background:none;cursor:pointer;font-size:10px;font-family:inherit;">LOGOUT</button>
+  </div>
 </div>
-<main style="margin-left:240px;height:100vh;overflow-y:auto;padding:56px 24px 24px 24px;position:relative;">
+<main class="app-main">
   <div style="max-width:1400px;margin:0 auto;">
     <div class="anim-header" style="margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid rgba(255,143,41,0.2);">
       <div style="display:flex;align-items:center;gap:8px;font-size:9px;font-family:'JetBrains Mono',monospace;color:#8b919d;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;"><span style="width:5px;height:5px;border-radius:50%;background:#10b981;" class="animate-pulse"></span>STREAM ACTIVE // CUSTOMS</div>
       <h2 style="font-family:'Playfair Display',serif;font-size:42px;color:#e5e1e4;line-height:1;margin-bottom:8px;">Documentation <span style="color:#8b919d;font-weight:300;font-style:italic;">/ compliance tracking</span></h2>
     </div>
-    <div class="anim-kpi" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;" id="kpi-row"></div>
+    <div class="anim-kpi kpi-grid-4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;" id="kpi-row"></div>
     <div class="anim-docs glass-panel-dash" style="border-radius:6px;padding:16px;margin-bottom:24px;border-top:2px solid #ff8f29;">
       <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Document Status</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;" id="docs-grid"></div>
@@ -115,18 +97,19 @@ async function load(){
   document.getElementById('docs-grid').innerHTML=cargo.map(c=>{
     const hasBOL=c.customs_status==='CLEARED';const hasPL=c.readiness!=='BLOCKED';const hasCD=c.customs_status!=='HOLD';
     const complete=Math.round((hasBOL+hasPL+hasCD)/3*100);
-    return'<div class="kpi-card" style="border-left:3px solid '+CustomsColor(c.customs_status)+'"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:13px;font-weight:600;color:#e5e1e4;">'+c.cargo_id+'</span><span style="font-size:11px;color:#8b919d;">'+c.name+'</span></div><div style="margin-bottom:8px;"><div style="display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:4px;">'+docIcon(hasBOL)+' <span style="color:#c1c7d3;">Bill of Lading</span></div><div style="display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:4px;">'+docIcon(hasPL)+' <span style="color:#c1c7d3;">Packing List</span></div><div style="display:flex;align-items:center;gap:8px;font-size:11px;">'+docIcon(hasCD)+' <span style="color:#c1c7d3;">Customs Declaration</span></div></div><div class="progress-bar"><div class="progress-bar-fill" style="width:'+complete+'%;background:'+(complete===100?'#4ade80':'#f87171')+'"></div></div></div>';}).join('');
+    return'<div class="kpi-card" style="border-left:3px solid '+CustomsColor(c.customs_status)+'"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:13px;font-weight:600;color:#e5e1e4;">'+c.cargo_id+'</span><span style="font-size:11px;color:#8b919d;">'+(c.owner||c.type)+'</span></div><div style="margin-bottom:8px;"><div style="display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:4px;">'+docIcon(hasBOL)+' <span style="color:#c1c7d3;">Bill of Lading</span></div><div style="display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:4px;">'+docIcon(hasPL)+' <span style="color:#c1c7d3;">Packing List</span></div><div style="display:flex;align-items:center;gap:8px;font-size:11px;">'+docIcon(hasCD)+' <span style="color:#c1c7d3;">Customs Declaration</span></div></div><div class="progress-bar"><div class="progress-bar-fill" style="width:'+complete+'%;background:'+(complete===100?'#4ade80':'#f87171')+'"></div></div></div>';}).join('');
   const blockers=cargo.filter(c=>c.customs_status==='HOLD'||c.readiness==='BLOCKED');
-  document.getElementById('blockers-list').innerHTML=blockers.length?blockers.map(c=>'<div class="kpi-card" style="margin-bottom:8px;border-left:3px solid #f87171;"><div style="font-size:13px;font-weight:600;color:#f43f5e;">'+c.cargo_id+' — '+c.name+'</div><div style="font-size:11px;color:#c1c7d3;margin-top:4px;">Status: '+c.customs_status+' · Readiness: '+c.readiness+'</div><div style="font-size:11px;color:#8b919d;margin-top:4px;">Missing: '+(c.customs_status==='HOLD'?'Customs Declaration':'Packing List')+'</div></div>').join(''):'<div style="text-align:center;padding:32px;color:#4ade80;">No blockers</div>';
+  document.getElementById('blockers-list').innerHTML=blockers.length?blockers.map(c=>'<div class="kpi-card" style="margin-bottom:8px;border-left:3px solid #f87171;"><div style="font-size:13px;font-weight:600;color:#f43f5e;">'+c.cargo_id+' — '+(c.owner||c.type)+'</div><div style="font-size:11px;color:#c1c7d3;margin-top:4px;">Status: '+c.customs_status+' · Readiness: '+c.readiness+'</div><div style="font-size:11px;color:#8b919d;margin-top:4px;">Missing: '+(c.customs_status==='HOLD'?'Customs Declaration':'Packing List')+'</div></div>').join(''):'<div style="text-align:center;padding:32px;color:#4ade80;">No blockers</div>';
   }catch(e){document.getElementById('kpi-row').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;color:#f43f5e;font-size:11px;">Failed to load data</div>';}
 }
 async function runAgent(){
-  document.getElementById('agent-btn').textContent='Analyzing...';document.getElementById('agent-btn').disabled=true;
+  document.getElementById('agent-btn').textContent='⟳ Analyzing...';document.getElementById('agent-btn').disabled=true;
   try{const r=await fetch('/api/agent/customs',{method:'POST',headers:H,body:JSON.stringify({})});const d=await r.json();
     document.getElementById('agent-result').style.display='block';
-    document.getElementById('agent-result').innerHTML='<div class="glass-panel-dash" style="border-radius:6px;padding:24px;border-top:2px solid #ff8f29;"><div style="font-size:9px;font-family:JetBrains Mono,monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Customs Agent Analysis</div><pre style="font-family:JetBrains Mono,monospace;font-size:12px;color:#c1c7d3;white-space:pre-wrap;">'+JSON.stringify(d,null,2)+'</pre></div>';
-  }catch(e){}
-  document.getElementById('agent-btn').textContent='Run Customs Agent';document.getElementById('agent-btn').disabled=false;
+    const status=d.documentation_status||[];const critical=d.critical_issues||[];const partial=d.partial_issues||[];
+    document.getElementById('agent-result').innerHTML=`<div class="glass-panel-dash chat-msg-animate" style="border-radius:6px;padding:24px;border-top:2px solid #ff8f29;"><div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:#ff8f29;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Customs Agent Analysis</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;"><div><div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#f43f5e;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">Critical Issues (${critical.length})</div>${critical.map(c=>`<div class="kpi-card" style="margin-bottom:8px;border-left:3px solid #f43f5e;"><div style="font-size:12px;color:#e5e1e4;font-weight:600;">${c.cargo_id}</div><div style="font-size:11px;color:#8b919d;margin-top:2px;">${c.recommendation}</div><div style="font-size:10px;color:#f87171;margin-top:4px;">Est. Resolution: ${c.estimated_resolution_hours}h</div></div>`).join('')||'<div style="color:#4ade80;">✓ No critical doc issues</div>'}</div><div><div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:#facc15;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">Partial Verification (${partial.length})</div>${partial.map(c=>`<div class="kpi-card" style="margin-bottom:8px;border-left:3px solid #facc15;"><div style="font-size:12px;color:#e5e1e4;font-weight:600;">${c.cargo_id}</div><div style="font-size:11px;color:#8b919d;margin-top:2px;">${c.recommendation}</div></div>`).join('')||'<div style="color:#4ade80;">✓ All active docs cleared</div>'}</div></div></div>`;
+  }catch(e){document.getElementById('agent-result').style.display='block';document.getElementById('agent-result').innerHTML=`<div style="padding:16px;color:#f43f5e;font-size:12px;">Agent failed: ${e.message}</div>`;}
+  document.getElementById('agent-btn').textContent='📋 Run Customs Agent';document.getElementById('agent-btn').disabled=false;
 }
 load();
 </script>

@@ -115,6 +115,7 @@ router.post('/documents/upload', (req, res) => {
   }
   const c = state.cargo.find(c => c.cargo_id === cargo_id);
   if (c) { c.customs_status = 'CLEARED'; c.readiness = 'READY'; }
+  state.auditLog.push({ action: 'DOCUMENT_UPLOADED', id: cargo_id, doc_type, timestamp: new Date().toISOString() });
   markDirty(); emitEvent('document_verified', { cargo_id, doc_type });
   res.json({ success: true, message: `Document ${doc_type} for ${cargo_id} uploaded and verified.` });
 });
