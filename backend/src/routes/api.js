@@ -12,6 +12,23 @@ const { callGranite, getCallLog, getGraniteMeta } = require('../services/granite
 const { emitEvent } = require('../events');
 const { v4: uuidv4 } = require('uuid');
 
+// ─── Auth Enforcement ─────────────────────────────────────────────────────────
+// All routes require a valid Bearer token EXCEPT the public allow-list below.
+const PUBLIC_PATHS = new Set([
+  '/auth/login',
+  '/auth/register',
+  '/auth/me',          // protected again by its own authMiddleware
+  '/stream',           // SSE live feed (EventSource cannot send auth headers)
+  '/export/agent-logs',// read-only CSV downloads (navigated to directly)
+  '/export/audit',
+  '/export/state',
+  '/incident-report',  // read-only printable report
+]);
+router.use((req, res, next) => {
+  if (PUBLIC_PATHS.has(req.path)) return next();
+  return authMiddleware(req, res, next);
+});
+
 // ─── Auth Routes ─────────────────────────────────────────────────────────────
 router.post('/auth/register', (req, res) => {
   try {

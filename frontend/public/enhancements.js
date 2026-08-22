@@ -1,5 +1,30 @@
 // NAVIX Visual Enhancements — Shared across all pages
 (function(){
+  // ── Global auth guard: any 401 (except auth endpoints) => session expired, go to login ──
+  const _origFetch = window.fetch ? window.fetch.bind(window) : null;
+  if (_origFetch) {
+    window.fetch = async (input, init) => {
+      const res = await _origFetch(input, init);
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (res.status === 401 && !url.includes('/api/auth/')) {
+        try { localStorage.removeItem('navix_token'); localStorage.removeItem('navix_user'); } catch (_) {}
+        window.location.href = '/login.html';
+      }
+      return res;
+    };
+  }
+
+  // ── Cursor glow (global; present on every app page) ──
+  const glow = document.getElementById('cursor-glow');
+  if (glow) {
+    document.addEventListener('mousemove', e => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+      if (!glow.classList.contains('visible')) glow.classList.add('visible');
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => glow.classList.remove('visible'));
+  }
+
   // ── Staggered entrance animations ──
   const animEls = document.querySelectorAll('.glass-panel-dash, .kpi-card, [class*="anim-"]');
   animEls.forEach((el, i) => {
@@ -9,30 +34,22 @@
     requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; });
   });
 
-  // ── KPI card hover ripple ──
-  document.querySelectorAll('.kpi-card').forEach(card => {
-    card.addEventListener('mouseenter', e => {
-      card.style.transition = 'border-color 0.3s, box-shadow 0.3s, transform 0.2s';
-    });
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * 100;
-      const y = ((e.clientY - r.top) / r.height) * 100;
-      card.style.setProperty('--glow-x', x + '%');
-      card.style.setProperty('--glow-y', y + '%');
-    });
-  });
+  // ── KPI card cursor-follow glow (delegated so dynamically-injected cards work) ──
+  document.addEventListener('mousemove', e => {
+    const card = e.target.closest && e.target.closest('.kpi-card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--glow-x', ((e.clientX - r.left) / r.width) * 100 + '%');
+    card.style.setProperty('--glow-y', ((e.clientY - r.top) / r.height) * 100 + '%');
+  }, { passive: true });
 
-  // ── Table row glow tracking ──
-  document.querySelectorAll('.data-table tbody, #vessels-body, #cargo-body, #trucks-body, #customs-body').forEach(tbody => {
-    tbody.addEventListener('mousemove', e => {
-      const row = e.target.closest('tr');
-      if (!row) return;
-      const r = row.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * 100;
-      row.style.setProperty('--row-x', x + '%');
-    });
-  });
+  // ── Table row glow tracking (delegated so dynamically-injected rows work) ──
+  document.addEventListener('mousemove', e => {
+    const row = e.target.closest && e.target.closest('.data-table tr, #vessels-body tr, #cargo-body tr, #trucks-body tr, #customs-body tr, #alerts-body tr');
+    if (!row) return;
+    const r = row.getBoundingClientRect();
+    row.style.setProperty('--row-x', ((e.clientX - r.left) / r.width) * 100 + '%');
+  }, { passive: true });
 
   // ── Button click ripple & sound ──
   document.querySelectorAll('.btn-primary, button[onclick], .filter-btn').forEach(btn => {
